@@ -1,0 +1,51 @@
+# Signed in: favorite + watchlist ${QUERY} from its detail screen, check it shows up in My Fav's
+# Favorites and Watchlist (under the ${CHIP} chip - "Movie" or "TV"), then undo both and check it
+# is gone. The Favorite/Watchlist buttons expose no selected state (only the icon changes), so
+# their effect is checked in My Fav instead.
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+---
+- runFlow:
+    file: open-search-result.yaml
+    env:
+      QUERY: ${QUERY}
+- extendedWaitUntil:
+    visible: "Favorite"
+    timeout: 15000
+- tapOn: "Favorite"
+- tapOn: "Watchlist"
+- back
+- hideKeyboard
+- back
+- tapOn: "My Fav"
+- tapOn: "Favorites"
+- tapOn: ${CHIP}
+- scrollUntilVisible:
+    element: ${QUERY}
+    direction: DOWN
+    timeout: 45000
+- tapOn: "Watchlist"
+- tapOn: ${CHIP}
+- scrollUntilVisible:
+    element: ${QUERY}
+    direction: DOWN
+    timeout: 45000
+- tapOn: ${QUERY}
+- extendedWaitUntil:
+    visible: "Favorite"
+    timeout: 15000
+- tapOn: "Favorite"
+- tapOn: "Watchlist"
+- back
+- extendedWaitUntil:
+    notVisible: ${QUERY}
+    timeout: 15000
+- runFlow:
+    file: assert-not-in-list.yaml
+    env:
+      QUERY: ${QUERY}
+- tapOn: "Favorites"
+- tapOn: ${CHIP}
+- runFlow:
+    file: assert-not-in-list.yaml
+    env:
+      QUERY: ${QUERY}

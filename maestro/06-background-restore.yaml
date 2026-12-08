@@ -1,0 +1,28 @@
+# An open detail screen is still open after the app goes to the background and comes back.
+# launchApp with stopApp: false brings the existing task back, like tapping it in Recents.
+# XML journey: journeys/06-background-restore.xml
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: "Inception"
+- scrollUntilVisible:
+    element: "Overview"
+    direction: DOWN
+    timeout: 15000
+- pressKey: Home
+- assertNotVisible: "Overview"
+- launchApp:
+    stopApp: false
+# Still on the detail screen, scrolled to the same place.
+- extendedWaitUntil:
+    visible: "Overview"
+    timeout: 10000
+- back
+# Back on the search screen the field regains focus and the keyboard opens again; the next
+# back would only close it.
+- hideKeyboard
+- back
+- assertVisible: "Trending Movies"

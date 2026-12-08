@@ -1,0 +1,18 @@
+<journey name="My Fav tabs">
+<description>
+My Fav while signed out shows the TMDB sign-in card; signed in, its tabs switch without
+crashing. Starts from a fresh launch on the Trending tab. Run the signed-in half only on a device
+with a TMDB account signed in - when signed out, stop after the sign-in check and report the
+remaining actions as not evaluated.
+</description>
+<actions>
+<action>Tap the "My Fav" tab</action>
+<action>Verify that either a "Sign in to TMDB" card with a "Log in with TMDB" button is shown, or the "Favorites" and "Watchlist" tabs are shown</action>
+<action>Tap the "Watchlist" tab</action>
+<action>Verify that the Watchlist tab is selected</action>
+<action>Tap the "Lists" tab</action>
+<action>Verify that the Lists tab is selected</action>
+<action>Tap the "Favorites" tab</action>
+<action>Verify that the Favorites tab is selected and the app is still open</action>
+</actions>
+</journey>

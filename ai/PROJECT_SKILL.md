@@ -108,3 +108,11 @@ This document contains core instructions, architectural decisions, and layout ru
 * **CRITICAL**: Do **NOT** use general `catch (e: Exception)` blocks for handling failures.
 * **Catch Specific Targets**: Always catch specific, expected exceptions (e.g., `NoSuchMethodException`, `IOException`, `SecurityException`, `IllegalAccessException`, `InvocationTargetException`, `NullPointerException`).
 * **Avoid Silent Swallow**: Do not swallow general Exceptions silently. If catching a general block is absolutely required for safety, log the error explicitly and ensure it doesn't mask other failure modes.
+
+---
+
+## 10. Journey Test Execution & Incremental Progress Saving
+* **Only When Asked**: Default on-device checks use Maestro flows. The XML journeys are interpreted by an AI agent (token cost) - run them only when the user explicitly asks.
+* **Save Progress Per Journey**: When running end-to-end journey tests (`journeys/*.xml`), save progress immediately after **each** journey completes — write `journeys/results/<yyyy-mm-dd>/<platform>/<journey>.md` (with screenshots in the same folder) and update `journeys/results/<yyyy-mm-dd>/<platform>/results.md` as each journey finishes, rather than waiting until the full suite or all platforms complete.
+* **Resumability**: Saving after each journey ensures another model or future session can check `journeys/results/<yyyy-mm-dd>/<platform>/` and pick up directly from the next unrecorded journey without re-running already-verified ones.
+

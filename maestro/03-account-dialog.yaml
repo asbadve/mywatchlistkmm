@@ -1,0 +1,24 @@
+# The Account screen opens, shows its settings rows, and closes (its own button and system back).
+# Phones show it full screen with a "Back" arrow, wider windows as a dialog with "Close".
+# Signed out only: signed in, the avatar button is labelled with the TMDB username (see flow 07).
+# XML journey: journeys/03-account-dialog.xml
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+tags:
+  - signed-out
+---
+- runFlow: subflows/launch-fresh.yaml
+- tapOn: "Account"
+- assertVisible: "Region"
+- runFlow: subflows/assert-account-presentation.yaml
+- scrollUntilVisible:
+    element: "Autoscroll trending carousels"
+    direction: DOWN
+    timeout: 10000
+- runFlow: subflows/close-account-screen.yaml
+- assertNotVisible: "Region"
+- assertVisible: "Trending Movies"
+- tapOn: "Account"
+- assertVisible: "Region"
+- back
+- assertNotVisible: "Region"
+- assertVisible: "Trending Movies"

@@ -1,0 +1,14 @@
+# Signed in: favorite + watchlist a movie, see it in My Fav, then undo both.
+# Writes to the real TMDB account - use a test account in which "Inception" is in neither
+# Favorites nor Watchlist.
+# XML journey: journeys/07-signed-in-favorites-watchlist.xml
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+tags:
+  - signed-in
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/favorite-watchlist-roundtrip.yaml
+    env:
+      QUERY: "Inception"
+      CHIP: "Movie"

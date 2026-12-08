@@ -1,0 +1,17 @@
+<journey name="Search">
+<description>
+Search opens from the search box - including a tap on its magnifier icon - shows results for a
+query, opens one, and back returns to the results. Starts from a fresh launch on the Trending tab.
+</description>
+<actions>
+<action>Tap the magnifier icon at the left end of the "Search for Movies &amp; Tv shows" box</action>
+<action>Verify that the search screen is shown with a "Search movies, TV shows, people" text field</action>
+<action>Tap the "Search movies, TV shows, people" text field</action>
+<action>Type "Inception" into the search field</action>
+<action>Verify that a result named "Inception" is shown</action>
+<action>Tap the "Inception" result</action>
+<action>Verify that a detail screen for "Inception" is shown</action>
+<action>Press the system back button</action>
+<action>Verify that the search results are shown again</action>
+</actions>
+</journey>

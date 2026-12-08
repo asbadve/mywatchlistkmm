@@ -1,0 +1,22 @@
+# Search opens, shows results for a query, opens one, and back returns to the results.
+# XML journey: journeys/04-search.xml (it also taps the magnifier icon itself, which needs a
+# coordinate here - the icon has no label of its own).
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: "Inception"
+- scrollUntilVisible:
+    element: "Overview"
+    direction: DOWN
+    timeout: 15000
+- back
+- hideKeyboard
+# The search screen: its filter chips and the results are back, the detail screen is gone.
+- assertNotVisible: "Overview"
+- assertVisible: "People"
+- assertVisible:
+    text: "Inception"
+    index: 1
