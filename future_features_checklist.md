@@ -1243,3 +1243,46 @@ The two halves are **very different in cost and risk**, so they are separate sta
 - Typing on TV is painful: search should lean on voice input and the existing trending/discover rows.
 - The tvOS fork's maintenance is the single biggest unknown - don't commit to it without a
   re-check.
+
+---
+
+## 27. Libraries Held Back by Kotlin 2.4 and CMP 1.13 (queued 2026-11-29)
+**Goal**: Adopt what the android/skills v1.0.24 update (navigation-3, adaptive) recommends once it
+works on *every* target. Checked 2026-11-29 against the published artifacts, not just the POMs:
+the deciding fact for iOS/JS is the Kotlin version a library's klibs were compiled with
+(`compiler_version` in the klib manifest) - a klib built by Kotlin 2.4 fails to load on Kotlin 2.3
+("incompatible ABI version 2.4.0") while desktop/Android still compile, so a JVM-only build check
+misses it.
+
+### Stage 1 - Kotlin 2.4 upgrade (unblocks the stable releases we are one step behind)
+The project is on Kotlin 2.3.21 (Kotlin 2.4.21 is out). Held back until then:
+
+| Library | Now | Wanted | Why held |
+|---|---|---|---|
+| JetBrains `navigation3-ui` + Google `navigation3-runtime` | 1.1.2 + 1.1.7 | 1.2.0 + 1.2.2 | `navigation3-ui` 1.2.0-rc01+ built with Kotlin 2.4.20 |
+| JetBrains `material3.adaptive` (all four modules) | 1.3.0-rc01 | 1.3.0 | 1.3.0 built with Kotlin 2.4.20 |
+
+- [ ] Bump Kotlin (and the plugins tied to its version: compose compiler, serialization) and
+  check CMP 1.11.1 + SQLDelight + ktlint support that Kotlin version first.
+- [ ] Then Navigation 3 1.2: no app changes expected - no custom `Scene`s, no `contentKey`
+  overrides, and every `data object` key has a unique simple name (1.2 changes the default
+  `contentKey`, and JS only sees simple class names). New optional APIs worth a look: the Result
+  API (`ResultEventBus`), KMP deep links (`DeepLinkMatcher`), `NavigationBackHandler`.
+- [ ] Then adaptive 1.3.0; remove the "held back" comments in `gradle/libs.versions.toml`.
+- [ ] Verify with `compileKotlinIosSimulatorArm64` + `compileKotlinJs`, not only desktop/Android.
+
+### Stage 2 - FlexBox / Grid / MediaQuery (adaptive skill's layout APIs)
+- `FlexBox` and `Grid` exist in CMP 1.11.1's common code (and iOS/JS) but behind
+  `@ExperimentalFlexBoxApi` / `@ExperimentalGridApi`; they are stable only from CMP 1.13
+  (1.13.0-rc01 on 2026-11-18, not final yet).
+- `MediaQuery` (`androidx.compose.ui.mediaQuery`, `UiMediaScope`) is in common code but still
+  `@ExperimentalMediaQueryApi`, even in CMP 1.13.0-rc01.
+- [ ] When CMP 1.13 is stable: consider `FlexBox` where `FlowRow` is used today (detail meta/hero
+  sections, `DirectedByLine`, `DiscoverFilterDialog`, `UpcomingReleasesTab`). `Grid` is a
+  non-lazy layout, so it does *not* replace the app's paged `LazyVerticalGrid(GridCells.Adaptive)`
+  lists - only small fixed grids, of which there are none today.
+- [x] Unrelated cleanup found on the way: `WindowSizeClass.getGridColumn()` and
+  `getHorizontalPadding()` in `core/WindowSize.kt` have no callers - deleted.
+- [ ] When `MediaQuery` loses its experimental marker: consider it for `core/WindowSize.kt`
+  (custom COMPACT/MEDIUM/EXPANDED enum over `material3-window-size-class`, which is still
+  published and not deprecated as of CMP 1.13.0-rc01).
