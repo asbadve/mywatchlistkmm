@@ -24,22 +24,16 @@ actual fun ConfigureDialogWindow() {
     DisposableEffect(view) {
         var window: Window? = null
 
-        // 1. Try resolving Dialog via view's context wrappers
-        var ctx = view.context
-        while (ctx is android.content.ContextWrapper) {
-            if (ctx is android.app.Dialog) {
-                window = ctx.window
-                break
-            }
-            ctx = ctx.baseContext
-        }
+        // (A former first step walked view.context's ContextWrapper chain looking for an
+        // android.app.Dialog. A Dialog is not a Context, so that check could never match;
+        // Kotlin 2.4 rejects it as "always false".)
 
-        // 2. Try casting view directly
-        if (window == null && view is DialogWindowProvider) {
+        // 1. Try casting view directly
+        if (view is DialogWindowProvider) {
             window = view.window
         }
 
-        // 3. Walk up parents to find DialogWindowProvider or window reference
+        // 2. Walk up parents to find DialogWindowProvider or window reference
         if (window == null) {
             var parent = view.parent
             while (parent != null) {
