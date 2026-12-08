@@ -1,0 +1,18 @@
+# `maestro test maestro/` runs the top-level flows in this order; subflows/ is not run on its own.
+# Pick the flows for the device's login state with a tag (see README.md):
+#   signed out: --exclude-tags signed-in     signed in: --exclude-tags signed-out
+flows:
+  - "*"
+executionOrder:
+  continueOnFailure: true
+  flowsOrder:
+    - 01-tab-navigation
+    - 02-detail-and-back
+    - 03-account-dialog
+    - 04-search
+    - 05-my-fav-tabs
+    - 06-background-restore
+    - 07-signed-in-favorites-watchlist
+    - 08-signed-in-tv-favorites-watchlist
+    - 09-signed-in-lists
+    - 10-signed-in-account

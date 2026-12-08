@@ -1,0 +1,17 @@
+<journey name="Account dialog">
+<description>
+The Account dialog opens from the avatar button, shows its settings rows, and closes back to the
+screen underneath. Starts from a fresh launch on the Trending tab.
+</description>
+<actions>
+<action>Tap the "Account" button</action>
+<action>Verify that a dialog titled "Account" is shown with a "Region" row</action>
+<action>Scroll down inside the dialog until the "Autoscroll trending carousels" row is visible</action>
+<action>Verify that the "Autoscroll trending carousels" row is shown</action>
+<action>Tap the "Close" button</action>
+<action>Verify that the Account dialog is no longer shown and the Trending tab is shown</action>
+<action>Tap the "Account" button</action>
+<action>Press the system back button</action>
+<action>Verify that the Account dialog is no longer shown and the app is still open</action>
+</actions>
+</journey>

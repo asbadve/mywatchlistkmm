@@ -1,0 +1,35 @@
+<journey name="Signed-in favorites and watchlist">
+<description>
+For a user signed in to TMDB: the Account dialog shows the signed-in state, favoriting and
+watchlisting a movie from its detail screen puts it in My Fav, and undoing both removes it again.
+The journey writes to the real TMDB account and cleans up after itself - use a test account.
+Starts from a fresh launch on the Trending tab, signed in, with the first Trending movie in neither
+the Favorites nor the Watchlist. If any of that is not true, report the journey as not evaluated.
+</description>
+<actions>
+<action>Tap the "Account" button</action>
+<action>Verify that the Account dialog shows the TMDB profile and a "Log out" row</action>
+<action>Press the system back button</action>
+<action>Tap the first card in the "Trending Movies" row</action>
+<action>Verify that a movie detail screen is shown with the movie's title</action>
+<action>Tap the "Favorite" button</action>
+<action>Verify that the "Favorite" button is shown as selected</action>
+<action>Tap the "Watchlist" button</action>
+<action>Verify that the "Watchlist" button is shown as selected</action>
+<action>Press the system back button</action>
+<action>Tap the "My Fav" tab</action>
+<action>Verify that the Favorites tab is selected and shows a card for the movie that was favorited</action>
+<action>Tap the "Watchlist" tab</action>
+<action>Verify that the Watchlist tab shows a card for the same movie</action>
+<action>Tap the card for that movie</action>
+<action>Verify that its movie detail screen is shown</action>
+<action>Tap the "Favorite" button</action>
+<action>Verify that the "Favorite" button is no longer shown as selected</action>
+<action>Tap the "Watchlist" button</action>
+<action>Verify that the "Watchlist" button is no longer shown as selected</action>
+<action>Press the system back button</action>
+<action>Verify that the Watchlist tab no longer shows a card for that movie</action>
+<action>Tap the "Favorites" tab</action>
+<action>Verify that the Favorites tab no longer shows a card for that movie and the app is still open</action>
+</actions>
+</journey>
