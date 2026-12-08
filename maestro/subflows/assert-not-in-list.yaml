@@ -1,7 +1,7 @@
 # Asserts ${QUERY} is nowhere in the current (long, scrollable) list: checks the screen, then
 # scrolls down screen by screen and checks again. Maestro has no "not anywhere in this list"
 # assertion, and a plain assertNotVisible only sees the part on screen.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - assertNotVisible: ${QUERY}
 - repeat:

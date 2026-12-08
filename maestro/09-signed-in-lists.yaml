@@ -1,7 +1,7 @@
 # Signed in: create a list, add a movie to it from the movie's detail screen, see it in the list,
 # remove it, and delete the list. Writes to the real TMDB account and cleans up after itself -
 # the account must not already have a list named ${LIST_NAME}.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 tags:
   - signed-in
 env:
@@ -15,13 +15,13 @@ env:
 - tapOn: "New list"
 - tapOn: "Name"
 - inputText: ${LIST_NAME}
-- hideKeyboard
+- runFlow: subflows/hide-keyboard.yaml
 - tapOn: "Create"
 - extendedWaitUntil:
     visible: "Delete list"
     timeout: 15000
 - assertVisible: "You have no custom lists yet."
-- back
+- runFlow: subflows/go-back.yaml
 - scrollUntilVisible:
     element: ${LIST_NAME}
     direction: DOWN
@@ -50,9 +50,9 @@ env:
     rightOf: ${LIST_NAME}
 - waitForAnimationToEnd
 - tapOn: "Cancel"
-- back
-- hideKeyboard
-- back
+- runFlow: subflows/go-back.yaml
+- runFlow: subflows/hide-keyboard.yaml
+- runFlow: subflows/go-back.yaml
 # The movie is in the list; remove it, then delete the list.
 - tapOn: "My Fav"
 - tapOn: "Lists"

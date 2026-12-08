@@ -3,7 +3,7 @@
 # Medium windows get whatever Material3's NavigationSuiteScaffoldDefaults picks (App.kt), so
 # they're not checked. `below` is the deciding check: Maestro's `rightOf` is loose - on the rail
 # "Movies" counts as right of "Trending" because its left edge is a few pixels further right.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - runFlow: require-window.yaml
 - runFlow:

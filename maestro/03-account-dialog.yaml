@@ -2,7 +2,7 @@
 # Phones show it full screen with a "Back" arrow, wider windows as a dialog with "Close".
 # Signed out only: signed in, the avatar button is labelled with the TMDB username (see flow 07).
 # XML journey: journeys/03-account-dialog.xml
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 tags:
   - signed-out
 ---
@@ -17,8 +17,13 @@ tags:
 - runFlow: subflows/close-account-screen.yaml
 - assertNotVisible: "Region"
 - assertVisible: "Trending Movies"
-- tapOn: "Account"
-- assertVisible: "Region"
-- back
-- assertNotVisible: "Region"
-- assertVisible: "Trending Movies"
+# Android only: system back also closes it. iOS has no system back.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn: "Account"
+      - assertVisible: "Region"
+      - back
+      - assertNotVisible: "Region"
+      - assertVisible: "Trending Movies"

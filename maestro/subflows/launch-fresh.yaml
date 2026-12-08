@@ -1,6 +1,6 @@
 # Fresh launch on the Trending tab, keeping app data (login session, settings).
 # Accepts the privacy-policy consent if it is shown - it is not part of any flow.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - launchApp:
     stopApp: true

@@ -2,7 +2,7 @@
 # signed-in profile with a "Log out" row. It does not tap "Log out" - that would end the session
 # the other signed-in flows need.
 #   maestro test -e TMDB_USERNAME=<username> maestro/10-signed-in-account.yaml
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 tags:
   - signed-in
 ---
@@ -16,6 +16,6 @@ tags:
     element: "Log out"
     direction: DOWN
     timeout: 45000
-- back
+- runFlow: subflows/close-account-screen.yaml
 - assertNotVisible: "Region"
 - assertVisible: "Trending Movies"

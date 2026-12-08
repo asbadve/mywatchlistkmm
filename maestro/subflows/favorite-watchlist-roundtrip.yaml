@@ -2,7 +2,7 @@
 # Favorites and Watchlist (under the ${CHIP} chip - "Movie" or "TV"), then undo both and check it
 # is gone. The Favorite/Watchlist buttons expose no selected state (only the icon changes), so
 # their effect is checked in My Fav instead.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - runFlow:
     file: open-search-result.yaml
@@ -13,9 +13,9 @@ appId: com.ajinkyabadve.kmmmywatchlist.androidApp
     timeout: 15000
 - tapOn: "Favorite"
 - tapOn: "Watchlist"
-- back
-- hideKeyboard
-- back
+- runFlow: go-back.yaml
+- runFlow: hide-keyboard.yaml
+- runFlow: go-back.yaml
 - tapOn: "My Fav"
 - tapOn: "Favorites"
 - tapOn: ${CHIP}
@@ -35,7 +35,7 @@ appId: com.ajinkyabadve.kmmmywatchlist.androidApp
     timeout: 15000
 - tapOn: "Favorite"
 - tapOn: "Watchlist"
-- back
+- runFlow: go-back.yaml
 - extendedWaitUntil:
     notVisible: ${QUERY}
     timeout: 15000
