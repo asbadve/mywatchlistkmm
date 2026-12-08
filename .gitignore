@@ -21,6 +21,9 @@ composeApp/build/*
 # Playwright MCP screenshots, page snapshots and console logs from web UI checks
 /.playwright-mcp/
 
+# Journey run results (one run on one device) - the journeys themselves are tracked
+/journeys/results/
+
 # Personal learning/reference notes - not part of the project source
 docs/
 /TASKS.md

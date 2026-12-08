@@ -1,0 +1,14 @@
+# Closes the Account screen with its own button: "Back" arrow on phones, "Close" on wider windows.
+appId: ${APP_ID}
+---
+- runFlow: require-window.yaml
+- runFlow:
+    when:
+      true: ${WINDOW == 'compact'}
+    commands:
+      - tapOn: "Back"
+- runFlow:
+    when:
+      true: ${WINDOW != 'compact'}
+    commands:
+      - tapOn: "Close"

@@ -1,0 +1,102 @@
+# Maestro flows - default on-device UI checks (Android and iOS)
+
+Deterministic versions of the XML journeys in `journeys/`: no AI, no tokens, they fail loudly when
+an element is missing. Use these by default; run the XML journeys only when asked.
+
+| Flow | Journey | Notes |
+|---|---|---|
+| `01-tab-navigation.yaml` | 01 | |
+| `02-detail-and-back.yaml` | 02 | Opens details via search ("Inception", "Breaking Bad"), not a Trending card - Trending changes daily and autoscrolls |
+| `03-account-dialog.yaml` | 03 | Signed out only (signed in, the avatar is labelled with the username) |
+| `04-search.yaml` | 04 | Taps the box, not its magnifier icon (the icon has no label) |
+| `05-my-fav-tabs.yaml` | 05 | Signed out: the sign-in card. Signed in: all five tabs (Upcoming, Favorites, Watchlist, Lists, Collections) |
+| `06-background-restore.yaml` | 06 | Home, then `launchApp` without stopping - brings the task back like Recents |
+| `07-signed-in-favorites-watchlist.yaml` | 07 | Signed in: favorite + watchlist "Inception", check My Fav (Movie chip), undo both |
+| `08-signed-in-tv-favorites-watchlist.yaml` | - | Signed in: the same for "Breaking Bad" (TV chip) |
+| `09-signed-in-lists.yaml` | - | Signed in: create "Maestro test list", add "Inception" from its detail screen, remove it, delete the list |
+| `10-signed-in-account.yaml` | - | Signed in: avatar shows the username, Account dialog shows "Log out" (not tapped) |
+
+03 is tagged `signed-out` (it taps the "Account" label, which becomes the username once signed
+in); 07-10 are tagged `signed-in`. 07-10 write to the real TMDB
+account and undo their own changes - use a test account in which "Inception" and "Breaking Bad"
+are in neither Favorites nor Watchlist and there is no list named "Maestro test list". A failed
+run can leave something behind; check those three before re-running.
+
+`subflows/` holds shared steps (fresh launch + privacy consent, open a search result, the
+favorite/watchlist round trip).
+
+## Run
+
+Always through `run.sh`. It picks the platform from `--device` (an iOS simulator UDID means iOS,
+anything else Android), passes the matching `APP_ID`, and reads the app window's current width to
+pass `WINDOW=compact|medium|expanded` (the app's own breakpoints, `core/WindowSize.kt`). Flows
+that need `WINDOW` fail fast without it.
+
+Desktop and web are not Maestro targets - Maestro can't drive the desktop (JVM) window or the
+JS build. See the run-app skill for Appium (desktop) and Playwright (web).
+
+```bash
+export PATH="$PATH":"$HOME/.maestro/bin"
+./gradlew :composeApp:installDebug
+maestro/run.sh --exclude-tags signed-in maestro/        # signed out: 01-06
+maestro/run.sh --exclude-tags signed-out -e TMDB_USERNAME=<username> maestro/   # signed in: all but 03
+maestro/run.sh --device emulator-5556 maestro/01-tab-navigation.yaml   # one flow, one device
+
+# iOS: build and install on a booted simulator first (run-app skill, "iOS Simulator")
+maestro/run.sh --device <simulator UDID> --exclude-tags signed-in maestro/
+```
+
+## Android vs iOS
+
+- **Back**: `subflows/go-back.yaml` - system back on Android; on iOS, which has none, the app's
+  own "Back" button, scrolling up first because detail screens collapse their top bar on scroll.
+- **Android-only steps**, skipped on iOS: system back returning to the previous tab (01) and
+  closing the Account screen with system back (03).
+- **Keyboard**: `subflows/hide-keyboard.yaml` closes it on Android only. Maestro can't dismiss a
+  Compose text field's keyboard on iOS ("no standard dismiss action"); the flows don't need to.
+
+## Phone vs tablet
+
+One set of flows for every screen size; they branch on `WINDOW` only where the app's layout
+really differs. Everything else matches by text, so it works at any size, and scrolls
+(`scrollUntilVisible`) rather than assuming something is on screen.
+
+| Difference (App.kt) | compact (phone, < 600dp) | medium (600-839dp) | expanded (>= 840dp) | Checked in |
+|---|---|---|---|---|
+| Top-level navigation | bottom bar | Material3's default - not checked | side rail | `subflows/assert-navigation-layout.yaml` (01) |
+| Account screen | full screen, "Back" arrow | dialog, "Close" | dialog, "Close" | `subflows/assert-account-presentation.yaml`, `close-account-screen.yaml` (03, 10) |
+| Detail screens | one column | 50/50 split inside the screen | 50/50 split | not asserted; flows scroll to "Overview", which is below the fold on wide layouts |
+
+To add a layout-specific check: put it in a subflow that starts with `require-window.yaml` and
+branches with `runFlow: when: true: ${WINDOW == '...'}`. Use `below` to tell stacked from
+side-by-side - `rightOf` is loose (it matches anything whose left edge is further right).
+`run.sh` reads the width once: re-run it after folding/unfolding or rotating.
+
+Flows keep app data (`clearState: false`), so the login state on the device decides which
+branch 05 takes. Flow 03 expects to be signed out, flow 07 signed in with a test account in which
+"Inception" is in neither Favorites nor Watchlist. Android only for now: on iOS the same flows
+need `--udid` and an iOS `appId`, and `back` has no iOS equivalent.
+
+## Pitfalls (from the first run, 2026-12-08)
+
+- A tab's `selected` state is on the rail/bar item two levels above its label: match
+  `selected: true` + `containsDescendants: [text: ...]`, not `text` + `selected`.
+- On wide layouts the detail screen's "Overview" is below the fold - `scrollUntilVisible` it
+  rather than `extendedWaitUntil`, and don't assert the title afterwards (it has scrolled off).
+- Going back from a detail screen to search re-focuses the search field and opens the keyboard,
+  so the next system back only closes it - hence `hideKeyboard` before that back.
+- A real account's Favorites/Watchlist/Lists are long and new items don't land on the first
+  screen: check presence with `scrollUntilVisible`, absence with `subflows/assert-not-in-list.yaml`
+  (checks every screen while scrolling down) - a plain `assertNotVisible` only sees one screen.
+- Add-to-list dialog: tap the row's button with `rightOf: <list name>` (the nearest match wins).
+  `below:` can hit the next row's button, and no selector can assert "this row's button is gone".
+- Debug builds put a long block of debug rows above "Log out" - give that scroll a long timeout.
+
+Last runs, 2026-12-08 (Kotlin 2.4.21 build):
+- Android, phone-size emulator (360dp, compact), signed in: 9/9 (all but 03).
+- iOS, iPhone 15 Pro Max simulator, iOS 17.2 (430pt, compact), signed out: 01-06, including
+  03's compact branch (Account full screen, closed with "Back").
+- Earlier the same day on Kotlin 2.3: Android foldable emulator unfolded (852dp, expanded),
+  signed out: 01-06.
+
+Not yet run: medium width; iOS expanded (an iPad simulator); the signed-in flows on iOS.

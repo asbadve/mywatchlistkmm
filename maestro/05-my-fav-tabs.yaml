@@ -1,0 +1,44 @@
+# My Fav: signed out shows the TMDB sign-in card; signed in, all five tabs (Upcoming, Favorites,
+# Watchlist, Lists, Collections) open without crashing.
+# XML journey: journeys/05-my-fav-tabs.xml
+appId: ${APP_ID}
+---
+- runFlow: subflows/launch-fresh.yaml
+- tapOn: "My Fav"
+- extendedWaitUntil:
+    visible: "Sign in to TMDB|Favorites"
+    timeout: 15000
+- runFlow:
+    when:
+      visible: "Sign in to TMDB"
+    commands:
+      - assertVisible: "Log in with TMDB"
+- runFlow:
+    when:
+      visible: "Favorites"
+    commands:
+      - tapOn: "Upcoming"
+      - assertVisible:
+          selected: true
+          containsDescendants:
+            - text: "Upcoming"
+      - tapOn: "Favorites"
+      - assertVisible:
+          selected: true
+          containsDescendants:
+            - text: "Favorites"
+      - tapOn: "Watchlist"
+      - assertVisible:
+          selected: true
+          containsDescendants:
+            - text: "Watchlist"
+      - tapOn: "Lists"
+      - assertVisible:
+          selected: true
+          containsDescendants:
+            - text: "Lists"
+      - tapOn: "Collections"
+      - assertVisible:
+          selected: true
+          containsDescendants:
+            - text: "Collections"

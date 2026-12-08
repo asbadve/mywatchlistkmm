@@ -1,0 +1,16 @@
+# Fresh launch on the Trending tab, keeping app data (login session, settings).
+# Accepts the privacy-policy consent if it is shown - it is not part of any flow.
+appId: ${APP_ID}
+---
+- launchApp:
+    stopApp: true
+    clearState: false
+- runFlow:
+    when:
+      visible: "Accept & Continue"
+    commands:
+      - tapOn: "I have read and accept the Privacy Policy"
+      - tapOn: "Accept & Continue"
+- extendedWaitUntil:
+    visible: "Trending Movies"
+    timeout: 20000

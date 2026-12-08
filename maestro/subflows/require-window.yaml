@@ -1,0 +1,7 @@
+# Fails fast when WINDOW is missing, so a layout-specific check can't be skipped silently.
+# Run the flows through maestro/run.sh, which sets it, or pass -e WINDOW=compact|medium|expanded.
+appId: ${APP_ID}
+---
+- assertTrue:
+    condition: ${typeof WINDOW !== 'undefined' && ['compact', 'medium', 'expanded'].includes(WINDOW)}
+    label: "WINDOW is compact, medium or expanded (run via maestro/run.sh)"

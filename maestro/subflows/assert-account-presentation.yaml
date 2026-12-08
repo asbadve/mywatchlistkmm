@@ -1,0 +1,17 @@
+# The Account screen is open. Phones (compact) show it full screen with a "Back" arrow; wider
+# windows show it as a dialog with a "Close" button (App.kt: isDialogPresentation = !isCompact).
+appId: ${APP_ID}
+---
+- runFlow: require-window.yaml
+- runFlow:
+    when:
+      true: ${WINDOW == 'compact'}
+    commands:
+      - assertVisible: "Back"
+      - assertNotVisible: "Close"
+- runFlow:
+    when:
+      true: ${WINDOW != 'compact'}
+    commands:
+      - assertVisible: "Close"
+      - assertNotVisible: "Back"

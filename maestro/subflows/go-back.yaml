@@ -1,0 +1,19 @@
+# One step back: the system back button on Android; on iOS, which has none, the app's own "Back"
+# button (detail, search, list and phone-width Account screens all have one). Detail screens
+# collapse their top bar - and its "Back" - while scrolled down, so scroll up until it returns.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - back
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - scrollUntilVisible:
+          element: "Back"
+          direction: UP
+          timeout: 30000
+      - tapOn: "Back"

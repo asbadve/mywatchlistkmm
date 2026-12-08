@@ -1,0 +1,21 @@
+<journey name="Detail screens and back">
+<description>
+Opening a movie and a TV show detail screen from Trending, and returning with system back.
+Starts from a fresh launch on the Trending tab. The carousels autoscroll: "the first card" means
+the leftmost card at the moment of the tap. On wide layouts the overview sits below the fold, so
+it is scrolled to before it is checked.
+</description>
+<actions>
+<action>Tap the first card in the "Trending Movies" row</action>
+<action>Verify that a movie detail screen is shown with the movie's title</action>
+<action>Scroll down until the "Overview" heading is visible</action>
+<action>Verify that the "Overview" heading is shown with a paragraph of text below it</action>
+<action>Press the system back button</action>
+<action>Verify that the Trending tab is shown with the "Trending Movies" section</action>
+<action>Scroll down until the "Trending Tv show" row is visible</action>
+<action>Tap the first card in the "Trending Tv show" row</action>
+<action>Verify that a TV show detail screen is shown with the show's title</action>
+<action>Press the system back button</action>
+<action>Verify that the Trending tab is shown and the app is still open</action>
+</actions>
+</journey>

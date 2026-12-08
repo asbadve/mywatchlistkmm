@@ -1,0 +1,19 @@
+# Opens search from the Trending tab, searches ${QUERY} and opens the first matching result.
+# Index 1: index 0 is the search field itself, which also contains the query text.
+appId: ${APP_ID}
+---
+- tapOn: "Search for Movies & Tv shows"
+- extendedWaitUntil:
+    visible: "Search movies, TV shows, people"
+    timeout: 10000
+- tapOn: "Search movies, TV shows, people"
+- inputText: ${QUERY}
+- runFlow: hide-keyboard.yaml
+- extendedWaitUntil:
+    visible:
+      text: ${QUERY}
+      index: 1
+    timeout: 15000
+- tapOn:
+    text: ${QUERY}
+    index: 1
