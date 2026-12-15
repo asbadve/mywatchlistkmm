@@ -2,6 +2,8 @@
 
 This document contains a checklist of high-priority features that can be implemented next, based on the endpoints defined in the TMDB OpenAPI Specification.
 
+**Next up (2026-12-15):** [27. End-to-End (Black-Box) Smoke Suite on the Release Build](#27-end-to-end-black-box-smoke-suite-on-the-release-build-researched-2026-12-15---next-up).
+
 ---
 
 ## Already shipped
@@ -1053,8 +1055,8 @@ don't test the packaged/minified app or OS features (camera permission, notifica
 - [ ] **Step 4 - web**: add a `wasmJs` target (JetBrains' recommended Compose web target) next to
   or replacing `js`, then `:composeApp:wasmJsTest` in CI. Its own decision - check library
   support (Ktor, SQLDelight web driver, Coil, Napier) for wasmJs first.
-- [ ] **Optional - Maestro smoke suite** (`.maestro/` in the repo): 3-5 flows on the release build
-  for Android and iOS, run before tagging a release.
+- [ ] **Optional - Maestro smoke suite** - researched and planned as its own item:
+  [27](#27-end-to-end-black-box-smoke-suite-on-the-release-build-researched-2026-12-15---next-up).
 - [ ] Every `ci.yml` change updates `docs/ci-yml-explained.md` in the same change.
 - [ ] Update `.claude/skills/testing-conventions/SKILL.md` and CLAUDE.md "Verify" with the new
   per-platform tasks.
@@ -1095,9 +1097,9 @@ module straightforward) and item 23 (tests already run on every platform before 
   unit tests in the existing verify job. Update `docs/ci-yml-explained.md` in the same change.
 - [ ] **Step 6 - conventions**: update `.claude/skills/testing-conventions/SKILL.md` (new UI
   tests go in `:uiTests`) and CLAUDE.md "Verify".
-- [ ] **Optional - black-box release smoke suite**: a `.maestro/` folder in this repo with 3-5
-  YAML flows (launch, browse, open detail, favorite, settings) run against the release build on
-  Android and iOS before tagging - the one case where outside-in testing earns its cost.
+- [ ] **Optional - black-box release smoke suite**: now its own item,
+  [27](#27-end-to-end-black-box-smoke-suite-on-the-release-build-researched-2026-12-15---next-up);
+  it lives in `.maestro/` / `e2e/`, not in `:uiTests`.
 - [ ] Verify: both modules' tests pass on every platform with the same case count as before.
 
 ---
@@ -1243,3 +1245,101 @@ The two halves are **very different in cost and risk**, so they are separate sta
 - Typing on TV is painful: search should lean on voice input and the existing trending/discover rows.
 - The tvOS fork's maintenance is the single biggest unknown - don't commit to it without a
   re-check.
+
+---
+
+## 27. End-to-End (Black-Box) Smoke Suite on the Release Build (researched 2026-12-15) - NEXT UP
+**Goal**: Catch the bugs the in-process Compose UI tests (item 23) cannot, by driving the *built,
+minified, installed* app from outside: R8/ProGuard stripping something that is only reached at
+runtime, packaging and resources, real Ktor/TMDB networking, permission prompts, notifications,
+SQLDelight on a real device database, and navigation through the real `MainActivity` /
+`MainViewController` / `index.html` entry points. Item 23 picked in-process tests as the main tool
+and left "an optional Maestro smoke suite" as a one-liner in 23 and 24 - this item is that suite,
+researched and planned.
+
+**Requirements (same as item 23, from the user)**: flows live in git as files, cost ~no tokens to
+run (pass/fail from an exit code and a JUnit report, no AI reading screenshots), cover every target,
+easy to configure and run.
+
+### Research (2026-12-15)
+
+| Tool | Android | iOS | Desktop (JVM) | Web | Notes |
+|---|---|---|---|---|---|
+| **Maestro** 2.14 (YAML) | yes - emulators + physical devices | simulators only (physical iOS "not yet supported", per its README) | **no** | yes, Chrome via Selenium/CDP - untested against Compose's canvas | single binary, no drivers; `--format junit`; Android Compose officially supported |
+| **Appium** (UiAutomator2 / XCUITest / Mac2) | yes | yes, but community reports of CMP iOS elements showing only as nested `XCUIElementTypeOther` | macOS only, fragile (see `run-app` skill) | no | heavy setup (server + drivers + client lib); kept as manual tool |
+| **Playwright** | - | - | - | **yes** - proven here 2026-10-31 against the hidden semantics DOM (`run-app` skill) | needs `force: true` clicks; stale tree after a dialog closes |
+| **XCUITest** | - | yes (`testTag` -> `accessibilityIdentifier`, per JetBrains' iOS accessibility docs) | - | - | Swift test target in `iosApp`; duplicates Maestro for one platform |
+| Kaspresso / Espresso | Android only | - | - | - | in-process, not black-box; nothing over item 23 |
+| Detox / Patrol | - | - | - | - | React Native / Flutter only - not applicable |
+| Android CLI journeys | Android only | - | - | - | an AI evaluates each step - token-heavy (rejected in item 23) |
+
+Other findings:
+- **Maestro has no desktop-app driver** and nothing reliable exists for a Compose Desktop (Swing)
+  window outside macOS Appium. Desktop stays covered by the in-process tests only - accepted gap.
+- **Maestro web is new** (added via Selenium/Chrome DevTools, Chrome v156-158 as of 2.14). Compose web
+  does mirror semantics into a hidden DOM, but the canvas intercepts pointer events (why Playwright
+  needs `force: true`). Whether Maestro's web taps land is **unverified** - spike it before choosing
+  between Maestro web and Playwright for the web flows.
+- **Selectors**: Maestro matches visible text / accessibility text by default; `id:` matches:
+  - Android: `resource-id`, which Compose only exposes with `Modifier.semantics { testTagsAsResourceId = true }`
+    on a root composable (not set anywhere today);
+  - iOS: `accessibilityIdentifier`, which CMP maps `testTag` onto (JetBrains docs; community reports
+    `tapOn` by testTag working). Note the CMP iOS accessibility tree only syncs while an accessibility
+    client is attached - Maestro's XCTest runner is one;
+  - web: `testTag` becomes the element `id` (`run-app` skill).
+  Prefer text for user-visible things (also checks the string resource) and `id:` for icons/posters.
+- **Upstream changes since item 23 (2026-10-20)**: Compose Multiplatform **1.13.0** is out (this project
+  is on 1.11.1); its testing docs now use `androidx.compose.ui.test.v2.runComposeUiTest`, and 1.13.0-rc01
+  fixed "`1nMakeRasterN32Premul is not defined` when running `runComposeUiTest` with JS" - i.e. the
+  plain **`js` target may now run common UI tests**, which could remove item 23 step 4's need for a
+  `wasmJs` target. Re-check that on the CMP bump; it is separate from this item.
+
+### Decision
+Two layers, no new language:
+1. **In-process "e2e" (item 23 step 3)** stays the main safety net: `App()`-level flows with fakes, on
+   every platform, every PR. Unchanged.
+2. **Black-box smoke (this item)**: **Maestro** for Android + iOS simulator, one shared flow set;
+   **Playwright** for web (already proven) unless the Maestro-web spike works, in which case one tool for
+   all three. Desktop: none (documented gap). Run on the **release** build before tagging and on PRs
+   into `release/*` - not every PR (slow, and it hits the live API).
+
+### Implementation Checklist
+- [ ] **Spike first (half a day)**: install Maestro 2.14+, write `launch_and_browse.yaml`, run it on
+  the Android emulator against `assembleRelease` and on an iOS simulator; then point Maestro's web
+  mode at `jsBrowserDevelopmentRun`. Record what worked in the `run-app` skill.
+- [ ] **Selectors**: add `testTagsAsResourceId = true` at the app root (Android) and `testTag`s on
+  the few untexted targets the flows need (poster cards, favorite/watchlist icons). Constants in a
+  `TestTags` object, no magic strings (code-conventions).
+- [ ] **Flows** in `.maestro/` (3-6, each independent, `clearState` at start):
+  1. first launch -> privacy consent -> Home shows the trending rows;
+  2. Movies tab -> Now Playing -> open a detail -> back;
+  3. Search a stable title (e.g. "Inception") -> open it -> detail shows title + year;
+  4. Settings: region picker + autoscroll toggle persist across a relaunch (`stopApp`/`launchApp`);
+  5. Discover: genre + Year/Sort filters change the grid;
+  6. *(signed-in, opt-in)* favorite -> appears in My Fav and Upcoming -> unfavorite - only with a
+     dedicated TMDB test account whose session comes from CI secrets; never a personal account.
+  Assert on structure and stable titles, not on today's trending contents (live data changes).
+- [ ] **Web**: the same flows as Playwright specs (or Maestro web if the spike passes) in
+  `e2e/web/`, against the production `jsBrowserDistribution` build.
+- [ ] **Network**: live TMDB (that is the point - real Ktor, real serialization, real R8). Flaky-network
+  retries via Maestro's `retry`; no mock server in this layer.
+- [ ] **Run scripts**: `scripts/e2e-android.sh`, `scripts/e2e-ios.sh` (build release, install, run
+  `maestro test .maestro --format junit --output build/e2e/<platform>.xml`).
+- [ ] **CI**: an `e2e-android` job reusing the `android-device-tests` emulator setup and a `e2e-ios` job on
+  `macos-latest`, both only for PRs into `release/*` and `workflow_dispatch`; upload the JUnit XML and
+  Maestro's failure screenshots. API key from secrets as `release.yml` does. Update
+  `docs/ci-yml-explained.md` in the same change.
+- [ ] **release-process skill**: "run the e2e smoke suite green" as a pre-tag step.
+- [ ] **testing-conventions skill + CLAUDE.md "Verify"**: when a feature changes one of the smoke flows,
+  update its YAML in the same PR; new features do *not* each need an e2e flow (unit + Compose UI test
+  stays the bar).
+- [ ] Replace the "optional Maestro smoke suite" bullets in items 23 and 24 with a link here (done
+  2026-12-15).
+
+### Risks / open questions
+- **Live data drift**: titles leave Now Playing, posters change - keep assertions structural.
+- **TMDB test account**: needed for signed-in flows; ask the user before creating one or storing its
+  session as a secret. Without it, flow 6 stays manual.
+- **CI cost**: macOS minutes ~10x Linux - keep iOS e2e to release PRs.
+- **Maestro web on a Compose canvas** may not work at all - Playwright is the fallback, already proven.
+- **No physical-iOS or desktop coverage** - accepted; in-process tests cover desktop logic.
