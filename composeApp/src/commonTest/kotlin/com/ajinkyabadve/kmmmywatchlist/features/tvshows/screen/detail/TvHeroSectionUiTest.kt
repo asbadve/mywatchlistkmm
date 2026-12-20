@@ -274,7 +274,7 @@ class TvHeroSectionUiTest {
     fun testRendersTheWholeHeroInLightTheme() =
         runComposeUiTest {
             setContent {
-                AppTheme(useDarkTheme = false) {
+                AppTheme(useDarkTheme = false, dynamicColor = false) {
                     HeroTestSurface {
                         TvHeroSection(
                             detail =

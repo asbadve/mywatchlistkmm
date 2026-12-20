@@ -39,6 +39,7 @@ import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.format.toOneDecimalString
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroConstant
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroIconButton
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroProviderChip
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroScrimBrush
@@ -266,22 +267,12 @@ private fun HeroActionRow(
                     onClick = { onOpenUrl(url) },
                 )
             } else {
-                Box(
-                    modifier =
-                        Modifier
-                            .size(44.dp)
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(colors.buttonSurface)
-                            .border(1.dp, colors.buttonOutline, RoundedCornerShape(8.dp))
-                            .clickable { onOpenUrl(url) },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.PlayArrow,
-                        contentDescription = stringResource(Res.string.hero_play_trailer),
-                        tint = colors.onHero,
-                    )
-                }
+                HeroIconButton(
+                    icon = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(Res.string.hero_play_trailer),
+                    colors = colors,
+                    onClick = { onOpenUrl(url) },
+                )
             }
         }
         mediaActionButtons(colors)

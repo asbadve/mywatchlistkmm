@@ -97,6 +97,31 @@ class AccountScreenModelTest {
         }
 
     @Test
+    fun testDynamicColorStartsOffAndAChangeIsPersisted() =
+        runTest {
+            val fixture = AccountTestFixture()
+            assertFalse(fixture.screenModel.uiState.value.dynamicColorEnabled)
+
+            fixture.screenModel.onDynamicColorChanged(true)
+
+            assertEquals(listOf(true), fixture.dynamicColor.setEnabledCalls)
+            assertTrue(fixture.screenModel.uiState.value.dynamicColorEnabled)
+        }
+
+    @Test
+    fun testDynamicColorRowIsOnlyVisibleWhereThePlatformSupportsIt() =
+        runTest {
+            assertTrue(
+                AccountTestFixture(dynamicColorSupported = true)
+                    .screenModel.uiState.value.visibility.dynamicColor,
+            )
+            assertFalse(
+                AccountTestFixture(dynamicColorSupported = false)
+                    .screenModel.uiState.value.visibility.dynamicColor,
+            )
+        }
+
+    @Test
     fun testTrendingAutoScrollChangeIsPersisted() =
         runTest {
             val fixture = AccountTestFixture()

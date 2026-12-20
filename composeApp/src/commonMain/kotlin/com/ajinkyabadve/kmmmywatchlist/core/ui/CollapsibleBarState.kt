@@ -21,7 +21,7 @@ import kotlin.math.roundToInt
 
 /**
  * Drives an "enter always" collapse for a bar that Material3's own scroll behaviours do not cover -
- * namely the app-level bottom [androidx.compose.material3.NavigationBar] and the top bars that
+ * namely the app-level bottom [androidx.compose.material3.ShortNavigationBar] and the top bars that
  * MovieDetailScreen/TvDetailScreen render inside their content (rather than in `Scaffold(topBar =)`)
  * to keep the 50/50 split measurable.
  *
@@ -124,7 +124,7 @@ fun Modifier.collapsingHeader(state: CollapsibleBarState): Modifier =
  * shrinking it is what walks it off the bottom of the screen.
  *
  * [minVisibleHeight] is how much of the bar refuses to collapse, and under edge-to-edge it is not
- * optional: Material's NavigationBar is what consumes the bottom system inset, so a bar allowed to
+ * optional: Material's ShortNavigationBar is what consumes the bottom system inset, so a bar allowed to
  * reach zero height takes that inset with it and drops the content under the gesture bar, where it
  * is neither fully visible nor reliably tappable. Pass the navigation-bar inset so the collapse
  * gives back the bar's own chrome and nothing more.

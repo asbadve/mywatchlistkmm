@@ -330,6 +330,8 @@
 
     <!-- Trending autoscroll -->
     <string name="settings_trending_auto_scroll_label">Autoscroll trending carousels</string>
+    <string name="settings_dynamic_color_label">Use wallpaper colours</string>
+    <string name="settings_dynamic_color_description">Colour the app from your wallpaper instead of its own green theme</string>
     <string name="settings_trending_auto_scroll_description">Automatically advance trending movies, TV shows, and people</string>
 
     <!-- Privacy consent -->

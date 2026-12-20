@@ -18,6 +18,7 @@ data class AccountUiState(
     val fallbackRegionCode: String,
     val restrictedModeEnabled: Boolean,
     val trendingAutoScrollEnabled: Boolean,
+    val dynamicColorEnabled: Boolean = false,
     val episodeNotificationsEnabled: Boolean,
     val visibility: SettingsRowVisibility,
     val is24Hour: Boolean,
