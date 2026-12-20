@@ -1,4 +1,4 @@
-# Maestro flows - default on-device UI checks (Android)
+# Maestro flows - default on-device UI checks (Android and iOS)
 
 Deterministic versions of the XML journeys in `journeys/`: no AI, no tokens, they fail loudly when
 an element is missing. Use these by default; run the XML journeys only when asked.
@@ -27,9 +27,13 @@ favorite/watchlist round trip).
 
 ## Run
 
-Always through `run.sh`: it reads the device's current window width and passes
-`WINDOW=compact|medium|expanded` (the app's own breakpoints, `core/WindowSize.kt`). Flows that
-need it fail fast without it.
+Always through `run.sh`. It picks the platform from `--device` (an iOS simulator UDID means iOS,
+anything else Android), passes the matching `APP_ID`, and reads the app window's current width to
+pass `WINDOW=compact|medium|expanded` (the app's own breakpoints, `core/WindowSize.kt`). Flows
+that need `WINDOW` fail fast without it.
+
+Desktop and web are not Maestro targets - Maestro can't drive the desktop (JVM) window or the
+JS build. See the run-app skill for Appium (desktop) and Playwright (web).
 
 ```bash
 export PATH="$PATH":"$HOME/.maestro/bin"
@@ -37,7 +41,19 @@ export PATH="$PATH":"$HOME/.maestro/bin"
 maestro/run.sh --exclude-tags signed-in maestro/        # signed out: 01-06
 maestro/run.sh --exclude-tags signed-out -e TMDB_USERNAME=<username> maestro/   # signed in: all but 03
 maestro/run.sh --device emulator-5556 maestro/01-tab-navigation.yaml   # one flow, one device
+
+# iOS: build and install on a booted simulator first (run-app skill, "iOS Simulator")
+maestro/run.sh --device <simulator UDID> --exclude-tags signed-in maestro/
 ```
+
+## Android vs iOS
+
+- **Back**: `subflows/go-back.yaml` - system back on Android; on iOS, which has none, the app's
+  own "Back" button, scrolling up first because detail screens collapse their top bar on scroll.
+- **Android-only steps**, skipped on iOS: system back returning to the previous tab (01) and
+  closing the Account screen with system back (03).
+- **Keyboard**: `subflows/hide-keyboard.yaml` closes it on Android only. Maestro can't dismiss a
+  Compose text field's keyboard on iOS ("no standard dismiss action"); the flows don't need to.
 
 ## Phone vs tablet
 
@@ -76,10 +92,11 @@ need `--udid` and an iOS `appId`, and `back` has no iOS equivalent.
   `below:` can hit the next row's button, and no selector can assert "this row's button is gone".
 - Debug builds put a long block of debug rows above "Log out" - give that scroll a long timeout.
 
-2026-12-08: signed out, 01-06 passed on the foldable emulator, unfolded (852dp, expanded) - after
-the phone/tablet branches were added, via `run.sh`. Signed in, the full `--exclude-tags signed-out`
-run passed 9/9 in 8m 44s on the small-phone emulator (360dp, compact); 01 and 10 re-passed there
-via `run.sh`. Not yet run: medium width, and 03's compact branch (it needs a signed-out phone; its
-subflows are the ones 10 already exercises on the phone).
-Maestro did not keep `config.yaml`'s `flowsOrder` (04 ran after 08); the flows don't depend on
-each other's order, so this is harmless.
+Last runs, 2026-12-08 (Kotlin 2.4.21 build):
+- Android, phone-size emulator (360dp, compact), signed in: 9/9 (all but 03).
+- iOS, iPhone 15 Pro Max simulator, iOS 17.2 (430pt, compact), signed out: 01-06, including
+  03's compact branch (Account full screen, closed with "Back").
+- Earlier the same day on Kotlin 2.3: Android foldable emulator unfolded (852dp, expanded),
+  signed out: 01-06.
+
+Not yet run: medium width; iOS expanded (an iPad simulator); the signed-in flows on iOS.

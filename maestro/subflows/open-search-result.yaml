@@ -1,6 +1,6 @@
 # Opens search from the Trending tab, searches ${QUERY} and opens the first matching result.
 # Index 1: index 0 is the search field itself, which also contains the query text.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - tapOn: "Search for Movies & Tv shows"
 - extendedWaitUntil:
@@ -8,7 +8,7 @@ appId: com.ajinkyabadve.kmmmywatchlist.androidApp
     timeout: 10000
 - tapOn: "Search movies, TV shows, people"
 - inputText: ${QUERY}
-- hideKeyboard
+- runFlow: hide-keyboard.yaml
 - extendedWaitUntil:
     visible:
       text: ${QUERY}

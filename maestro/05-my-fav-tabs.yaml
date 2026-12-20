@@ -1,7 +1,7 @@
 # My Fav: signed out shows the TMDB sign-in card; signed in, all five tabs (Upcoming, Favorites,
 # Watchlist, Lists, Collections) open without crashing.
 # XML journey: journeys/05-my-fav-tabs.xml
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - runFlow: subflows/launch-fresh.yaml
 - tapOn: "My Fav"

@@ -1,6 +1,6 @@
 # Fails fast when WINDOW is missing, so a layout-specific check can't be skipped silently.
 # Run the flows through maestro/run.sh, which sets it, or pass -e WINDOW=compact|medium|expanded.
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - assertTrue:
     condition: ${typeof WINDOW !== 'undefined' && ['compact', 'medium', 'expanded'].includes(WINDOW)}

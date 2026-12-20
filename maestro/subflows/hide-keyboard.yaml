@@ -1,0 +1,12 @@
+# Closes the on-screen keyboard - on Android only. Maestro can't dismiss the keyboard of a
+# Compose text field on iOS ("no standard dismiss action"), so iOS leaves it open; the steps
+# after every use of this only touch the top of the screen, which the keyboard doesn't cover.
+# On Android it is also the workaround for KNOWN_BUGS.md's "keyboard reopens on return to
+# search": without it the next system back would only close the keyboard.
+appId: ${APP_ID}
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - hideKeyboard

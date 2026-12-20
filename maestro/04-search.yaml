@@ -1,7 +1,7 @@
 # Search opens, shows results for a query, opens one, and back returns to the results.
 # XML journey: journeys/04-search.xml (it also taps the magnifier icon itself, which needs a
 # coordinate here - the icon has no label of its own).
-appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+appId: ${APP_ID}
 ---
 - runFlow: subflows/launch-fresh.yaml
 - runFlow:
@@ -12,8 +12,8 @@ appId: com.ajinkyabadve.kmmmywatchlist.androidApp
     element: "Overview"
     direction: DOWN
     timeout: 15000
-- back
-- hideKeyboard
+- runFlow: subflows/go-back.yaml
+- runFlow: subflows/hide-keyboard.yaml
 # The search screen: its filter chips and the results are back, the detail screen is gone.
 - assertNotVisible: "Overview"
 - assertVisible: "People"
