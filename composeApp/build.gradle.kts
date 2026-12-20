@@ -288,7 +288,9 @@ val releaseVersionCode: Int =
 
 android {
     namespace = "com.ajinkyabadve.kmmmywatchlist"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         minSdk = 24

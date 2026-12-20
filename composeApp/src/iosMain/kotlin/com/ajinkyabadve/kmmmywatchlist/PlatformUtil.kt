@@ -4,6 +4,7 @@ import com.russhwolf.settings.NSUserDefaultsSettings
 import platform.Foundation.NSDateFormatter
 import platform.Foundation.NSLocale
 import platform.Foundation.NSUserDefaults
+import platform.Foundation.countryCode
 import platform.Foundation.currentLocale
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIAccessibilityIsVoiceOverRunning
@@ -36,3 +37,5 @@ actual fun isScreenReaderActive(): Boolean = UIAccessibilityIsVoiceOverRunning()
 actual fun usesNativeAnimatedSplash(): Boolean = false
 
 actual fun supportsLocalBackup(): Boolean = true
+
+actual fun deviceRegionCode(): String = NSLocale.currentLocale.countryCode.orEmpty()

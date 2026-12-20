@@ -1,6 +1,5 @@
 package com.ajinkyabadve.kmmmywatchlist.design.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
@@ -32,6 +31,9 @@ import androidx.compose.ui.unit.dp
  * description's `onSurfaceVariant` (#C5C7C2 vs #C0C9BF), which flattened label and description
  * into one tone.
  *
+ * Uses the `onClick` [ListItem] overload (Material3 1.5): the platform's own interactive list item,
+ * which replaced the `headlineContent` overload plus a hand-added `Modifier.clickable`.
+ *
  * @param labelColor overrides the label's color - e.g. `colorScheme.error` for a destructive row
  *   such as "Log out".
  */
@@ -45,8 +47,8 @@ fun SettingsRow(
     labelColor: Color = MaterialTheme.colorScheme.onBackground,
 ) {
     ListItem(
-        headlineContent = { Text(label) },
-        modifier = modifier.clickable(onClick = onClick),
+        onClick = onClick,
+        modifier = modifier,
         supportingContent = description?.let { { Text(it) } },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -60,8 +62,10 @@ fun SettingsRow(
                 Icon(imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
             }
         },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = labelColor),
-    )
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent, contentColor = labelColor),
+    ) {
+        Text(label)
+    }
 }
 
 /**
@@ -71,6 +75,9 @@ fun SettingsRow(
  * The whole row is the toggle target (`Modifier.toggleable` with [Role.Switch]) and the [Switch]
  * itself is display-only, so a tap anywhere on the row flips it and accessibility services
  * announce one switch rather than a row plus a separate control. Label color as in [SettingsRow].
+ *
+ * Not Material3 1.5's `checked`/`onCheckedChange` [ListItem] overload, the platform's toggleable
+ * list item: it announces the row as a Checkbox, while this row's control is a [Switch].
  */
 @Composable
 fun SettingsSwitchRow(
@@ -81,16 +88,17 @@ fun SettingsSwitchRow(
     description: String? = null,
 ) {
     ListItem(
-        headlineContent = { Text(label) },
         modifier = modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
         supportingContent = description?.let { { Text(it) } },
         trailingContent = { Switch(checked = checked, onCheckedChange = null) },
         colors =
             ListItemDefaults.colors(
                 containerColor = Color.Transparent,
-                headlineColor = MaterialTheme.colorScheme.onBackground,
+                contentColor = MaterialTheme.colorScheme.onBackground,
             ),
-    )
+    ) {
+        Text(label)
+    }
 }
 
 private object SettingsRowConstant {

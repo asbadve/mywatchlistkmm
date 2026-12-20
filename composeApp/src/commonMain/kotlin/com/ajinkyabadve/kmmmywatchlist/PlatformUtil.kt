@@ -41,3 +41,10 @@ expect fun is24HourClock(): Boolean
  *  the native one. iOS/Desktop/JS have no native animated-icon API to hand that reveal off to, so
  *  they keep showing the Compose splash. */
 expect fun usesNativeAnimatedSplash(): Boolean
+
+/** The device's region as an ISO 3166 country code ("US", "IN"), or "" if the platform has none
+ *  set. Read straight from the platform locale (`java.util.Locale`, `NSLocale`, the browser's
+ *  `navigator.language`) - Compose's `Locale.current` is deprecated as of Compose 1.13 outside
+ *  composables ("pass the current locale explicitly"), and its replacement `LocalLocale` only works
+ *  inside one; this is read from repositories. */
+expect fun deviceRegionCode(): String

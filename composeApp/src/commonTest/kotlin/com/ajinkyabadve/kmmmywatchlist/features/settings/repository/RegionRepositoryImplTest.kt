@@ -145,6 +145,30 @@ class RegionRepositoryImplTest {
     }
 
     @Test
+    fun testGetSelectedRegionUsesUppercasedDeviceRegionWhenNothingStored() {
+        val repository =
+            RegionRepositoryImpl(
+                TmdbClient(MockEngine { respond(content = "") }),
+                FakeSettings(),
+                deviceRegion = { DEVICE_REGION_LOWERCASE },
+            )
+
+        assertEquals(DEVICE_REGION_UPPERCASE, repository.getSelectedRegion())
+    }
+
+    @Test
+    fun testGetSelectedRegionFallsBackToUsWhenDeviceHasNoRegion() {
+        val repository =
+            RegionRepositoryImpl(
+                TmdbClient(MockEngine { respond(content = "") }),
+                FakeSettings(),
+                deviceRegion = { NO_DEVICE_REGION },
+            )
+
+        assertEquals(RegionConstant.US, repository.getSelectedRegion())
+    }
+
+    @Test
     fun testSetSelectedRegionPersistsAndIsReturnedByGet() {
         val settings = FakeSettings()
         val repository = RegionRepositoryImpl(TmdbClient(MockEngine { respond(content = "") }), settings)
@@ -291,4 +315,10 @@ class RegionRepositoryImplTest {
 
             assertEquals(fixtureRegions, result)
         }
+
+    private companion object {
+        const val DEVICE_REGION_LOWERCASE = "in"
+        const val DEVICE_REGION_UPPERCASE = "IN"
+        const val NO_DEVICE_REGION = ""
+    }
 }
