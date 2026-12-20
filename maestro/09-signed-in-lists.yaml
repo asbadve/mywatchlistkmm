@@ -1,0 +1,84 @@
+# Signed in: create a list, add a movie to it from the movie's detail screen, see it in the list,
+# remove it, and delete the list. Writes to the real TMDB account and cleans up after itself -
+# the account must not already have a list named ${LIST_NAME}.
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+tags:
+  - signed-in
+env:
+  LIST_NAME: "Maestro test list"
+  MOVIE: "Inception"
+---
+- runFlow: subflows/launch-fresh.yaml
+# Create: the new list opens straight away, empty.
+- tapOn: "My Fav"
+- tapOn: "Lists"
+- tapOn: "New list"
+- tapOn: "Name"
+- inputText: ${LIST_NAME}
+- hideKeyboard
+- tapOn: "Create"
+- extendedWaitUntil:
+    visible: "Delete list"
+    timeout: 15000
+- assertVisible: "You have no custom lists yet."
+- back
+- scrollUntilVisible:
+    element: ${LIST_NAME}
+    direction: DOWN
+    timeout: 45000
+# Add the movie from its detail screen.
+- tapOn: "Trending"
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: ${MOVIE}
+- extendedWaitUntil:
+    visible: "Add to list"
+    timeout: 15000
+- tapOn: "Add to list"
+# The dialog lists every list on the account; scroll inside it to the new one.
+- scrollUntilVisible:
+    element: ${LIST_NAME}
+    direction: DOWN
+    timeout: 45000
+# Each row is the list's name with its own "Add to list" button on the right (it turns into a
+# check mark once added). `rightOf` matches every row's button, but the tap goes to the nearest
+# one - this row's. Maestro can't assert "this row's button is gone", so the add is checked by
+# opening the list below. `below` would be wrong: it can pick the next row's button.
+- tapOn:
+    text: "Add to list"
+    rightOf: ${LIST_NAME}
+- waitForAnimationToEnd
+- tapOn: "Cancel"
+- back
+- hideKeyboard
+- back
+# The movie is in the list; remove it, then delete the list.
+- tapOn: "My Fav"
+- tapOn: "Lists"
+- scrollUntilVisible:
+    element: ${LIST_NAME}
+    direction: DOWN
+    timeout: 45000
+- tapOn: ${LIST_NAME}
+- extendedWaitUntil:
+    visible: ${MOVIE}
+    timeout: 15000
+- tapOn: "Remove from list"
+- extendedWaitUntil:
+    notVisible: ${MOVIE}
+    timeout: 15000
+- tapOn: "Delete list"
+- assertVisible: "Delete this list?"
+- tapOn: "Delete"
+- extendedWaitUntil:
+    notVisible: "Delete this list?"
+    timeout: 15000
+- scrollUntilVisible:
+    element: "New list"
+    direction: UP
+    timeout: 45000
+- runFlow:
+    file: subflows/assert-not-in-list.yaml
+    env:
+      QUERY: ${LIST_NAME}

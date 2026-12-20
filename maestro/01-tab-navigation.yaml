@@ -1,0 +1,43 @@
+# Every top-level tab opens; system back returns to the previously visited tab.
+# XML journey: journeys/01-tab-navigation.xml
+# The selected state sits on the rail/bar item, two levels above its label - hence
+# `selected` + `containsDescendants` rather than `text` + `selected`.
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow: subflows/assert-navigation-layout.yaml
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Trending"
+- tapOn: "Movies"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Movies"
+- tapOn: "Tv shows"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Tv shows"
+- tapOn: "Person"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Person"
+- tapOn: "My Fav"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "My Fav"
+- back
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Person"
+- tapOn: "Trending"
+- assertVisible:
+    selected: true
+    containsDescendants:
+      - text: "Trending"
+- assertVisible: "Trending Movies"

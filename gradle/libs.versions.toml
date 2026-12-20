@@ -1,6 +1,8 @@
 [versions]
 
-adaptive = "1.3.0-beta02"
+# 1.3.0-rc01, not 1.3.0: the stable 1.3.0 is compiled with Kotlin 2.4, whose iOS/JS klibs this
+# project's Kotlin 2.3 can't read. Move to 1.3.0 together with a Kotlin 2.4 upgrade.
+adaptive = "1.3.0-rc01"
 componentsResources = "1.8.0"
 kotlin = "2.3.21"
 agp = "9.1.1"
@@ -13,13 +15,16 @@ androidx-activityCompose = "1.10.1"
 compose-uitooling = "1.8.1"
 kotlinxCoroutinesSwing = "1.10.2"
 ktorVersion = "2.2.1"
-lifecycleViewmodelCompose = "2.9.0-beta01"
-lifecycleViewmodelNavigation3 = "2.10.0"
+lifecycleViewmodelCompose = "2.11.0"
+lifecycleViewmodelNavigation3 = "2.11.0"
 material3AdaptiveNavigationSuite = "1.8.0"
 material3WindowSizeClass = "1.7.3"
 materialIconsCore = "1.7.3"
-navigation3Runtime = "1.1.1"
-navigation3Ui = "1.1.1"
+# navigation3-runtime is Google's own KMP artifact; navigation3-ui is JetBrains' CMP build. Held on
+# the 1.1.x line: JetBrains' navigation3-ui 1.2.0-rc01+ is compiled with Kotlin 2.4, whose iOS/JS
+# klibs this project's Kotlin 2.3 can't read. Move to 1.2 together with a Kotlin 2.4 upgrade.
+navigation3Runtime = "1.1.7"
+navigation3Ui = "1.1.2"
 
 coil = "3.0.4"
 napier = "2.6.1"

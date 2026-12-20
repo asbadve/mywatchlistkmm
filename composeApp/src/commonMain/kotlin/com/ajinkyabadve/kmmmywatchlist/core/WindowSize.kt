@@ -39,33 +39,3 @@ enum class WindowSize {
             }
     }
 }
-
-fun WindowSizeClass.getGridColumn(): Int =
-    when (WindowSize.basedOnWindowSizeClass(this.widthSizeClass)) {
-        WindowSize.COMPACT -> {
-            2
-        }
-
-        WindowSize.EXPANDED -> {
-            6
-        }
-
-        WindowSize.MEDIUM -> {
-            3
-        }
-    }
-
-fun WindowSizeClass.getHorizontalPadding(): Dp =
-    when (WindowSize.basedOnWindowSizeClass(this.widthSizeClass)) {
-        WindowSize.COMPACT -> {
-            0.dp
-        }
-
-        WindowSize.EXPANDED -> {
-            50.dp
-        }
-
-        WindowSize.MEDIUM -> {
-            0.dp
-        }
-    }

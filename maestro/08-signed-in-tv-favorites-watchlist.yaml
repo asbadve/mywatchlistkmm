@@ -1,0 +1,12 @@
+# Signed in: the same round trip as 07 for a TV show, which My Fav lists under the "TV" chip.
+# Writes to the real TMDB account - "Breaking Bad" must be in neither Favorites nor Watchlist.
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+tags:
+  - signed-in
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/favorite-watchlist-roundtrip.yaml
+    env:
+      QUERY: "Breaking Bad"
+      CHIP: "TV"

@@ -38,7 +38,7 @@ maestro test flow.yaml                       # Android: auto-picks the one attac
 maestro --udid <UDID> test flow.yaml         # iOS: device id is required
 ```
 
-A flow is a small YAML file (write it to the scratchpad, not the repo):
+A flow is a small YAML file. One-off flows go in the scratchpad; the standing end-to-end checks live in `maestro/`:
 
 ```yaml
 appId: com.ajinkyabadve.kmmmywatchlist.androidApp   # iOS: com.ajinkyabadve.kmmmywatchlist.iosApp
@@ -232,6 +232,11 @@ adb shell am start -n com.ajinkyabadve.kmmmywatchlist.androidApp/com.ajinkyabadv
 - **Pin the device with `ANDROID_SERIAL`, not a `$D="-s foo"` variable** - zsh does not
   word-split unquoted variables, so `adb $D shell` fails with `-s requires an argument`.
 - Launcher activity: `com.ajinkyabadve.kmmmywatchlist.androidApp/com.ajinkyabadve.kmmmywatchlist.AppActivity`.
+- **End-to-end checks default to Maestro: `maestro/run.sh maestro/`** (detects phone/tablet width; see `maestro/README.md`). The AI-interpreted journeys in `journeys/`
+  (android-cli journey format - tab navigation, detail/back, Account dialog, search, My Fav,
+  background/restore, signed-in favorites/watchlist) cost tokens: run them **only when the user
+  asks**. `journeys/README.md` has the setup and pitfalls; results go to the gitignored
+  `journeys/results/`.
 - Always `force-stop` before `am start`; otherwise you re-photograph the previous run's state.
 
 ### Screenshots - do NOT use `adb exec-out screencap -p >file.png`

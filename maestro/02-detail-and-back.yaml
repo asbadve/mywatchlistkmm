@@ -1,0 +1,36 @@
+# A movie and a TV show detail screen open, show their content, and back returns to Trending.
+# Details are opened via search with fixed titles: Trending's content changes daily and its
+# carousels autoscroll, so "the first card" is not a stable selector. The Trending-card route
+# stays covered by the XML journey (journeys/02-detail-and-back.xml), run on request.
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: "Inception"
+- scrollUntilVisible:
+    element: "Overview"
+    direction: DOWN
+    timeout: 15000
+- assertVisible: "Overview"
+- back
+# Back on the search screen the field regains focus and the keyboard opens again; the next
+# back would only close it.
+- hideKeyboard
+- back
+- assertVisible: "Trending Movies"
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: "Breaking Bad"
+- scrollUntilVisible:
+    element: "Overview"
+    direction: DOWN
+    timeout: 15000
+- back
+# Back on the search screen the field regains focus and the keyboard opens again; the next
+# back would only close it.
+- hideKeyboard
+- back
+- assertVisible: "Trending Movies"

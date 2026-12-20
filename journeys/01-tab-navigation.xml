@@ -1,0 +1,21 @@
+<journey name="Tab navigation and back">
+<description>
+Every top-level tab opens, and system back returns to the previously visited tab instead of
+leaving the app. Starts from a fresh launch on the Trending tab.
+</description>
+<actions>
+<action>Verify that the Trending tab is selected and the "Trending Movies" section is shown</action>
+<action>Tap the "Movies" tab</action>
+<action>Verify that the Movies tab is selected</action>
+<action>Tap the "Tv shows" tab</action>
+<action>Verify that the Tv shows tab is selected</action>
+<action>Tap the "Person" tab</action>
+<action>Verify that the Person tab is selected</action>
+<action>Tap the "My Fav" tab</action>
+<action>Verify that the My Fav tab is selected</action>
+<action>Press the system back button</action>
+<action>Verify that the Person tab is selected and the app is still open</action>
+<action>Tap the "Trending" tab</action>
+<action>Verify that the Trending tab is selected and the "Trending Movies" section is shown</action>
+</actions>
+</journey>

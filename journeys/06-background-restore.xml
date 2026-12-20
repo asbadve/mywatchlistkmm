@@ -1,0 +1,15 @@
+<journey name="Background and restore">
+<description>
+An open detail screen is still open after the app goes to the background and comes back from
+Recents. Starts from a fresh launch on the Trending tab.
+</description>
+<actions>
+<action>Tap the first card in the "Trending Movies" row</action>
+<action>Verify that a movie detail screen is shown with the movie's title</action>
+<action>Press the system home button</action>
+<action>Open Recents and tap the MyWatchList app</action>
+<action>Verify that the same movie detail screen is shown</action>
+<action>Press the system back button</action>
+<action>Verify that the Trending tab is shown</action>
+</actions>
+</journey>

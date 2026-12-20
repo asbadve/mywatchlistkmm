@@ -1,0 +1,21 @@
+# Signed in: the avatar button carries the TMDB username, and the Account dialog shows the
+# signed-in profile with a "Log out" row. It does not tap "Log out" - that would end the session
+# the other signed-in flows need.
+#   maestro test -e TMDB_USERNAME=<username> maestro/10-signed-in-account.yaml
+appId: com.ajinkyabadve.kmmmywatchlist.androidApp
+tags:
+  - signed-in
+---
+- runFlow: subflows/launch-fresh.yaml
+- tapOn: ${TMDB_USERNAME}
+- assertVisible: "Region"
+- runFlow: subflows/assert-account-presentation.yaml
+- assertNotVisible: "Log in with TMDB"
+# Debug builds add a long block of debug rows above "Log out" - allow for the long scroll.
+- scrollUntilVisible:
+    element: "Log out"
+    direction: DOWN
+    timeout: 45000
+- back
+- assertNotVisible: "Region"
+- assertVisible: "Trending Movies"
