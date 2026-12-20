@@ -1,0 +1,12 @@
+# Taps "Not now" if the app's notification opt-in dialog is up ("Get notified when <title>
+# returns?") - favoriting a TV show, person or collection shows it until it has been answered once
+# on that install, so whether it appears depends on the device's history, not on the flow.
+# "Not now" leaves notifications off, as they were.
+appId: ${APP_ID}
+---
+- waitForAnimationToEnd
+- runFlow:
+    when:
+      visible: "Not now"
+    commands:
+      - tapOn: "Not now"

@@ -12,7 +12,9 @@ appId: ${APP_ID}
     visible: "Favorite"
     timeout: 15000
 - tapOn: "Favorite"
+- runFlow: dismiss-notification-prompt.yaml
 - tapOn: "Watchlist"
+- runFlow: dismiss-notification-prompt.yaml
 - runFlow: go-back.yaml
 - runFlow: hide-keyboard.yaml
 - runFlow: go-back.yaml

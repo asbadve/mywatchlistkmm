@@ -14,6 +14,12 @@ From 2026-07-27 onward, any new feature implementation must add:
    `@AfterTest`. See any existing `*ScreenModelTest.kt` for the shape.
 2. A **Compose UI JUnit test** (`*UiTest.kt`, see below) for the composable itself - rendering,
    click-driven navigation callbacks, and any interactive state (filters, expand/collapse, retry).
+3. **A Maestro flow** (from 2026-12-20) for any user-visible feature: a new
+   `maestro/NN-<feature>.yaml`, or new steps in the existing flow that covers that screen. It is
+   committed with the feature, listed in `maestro/README.md`'s table, run on Android and iOS
+   through `maestro/run.sh`, and must pass on both before the feature is done. Follow the README's
+   "Adding a flow" rules. Pure refactors, library bumps and non-visual fixes don't need one - but
+   run the existing flows.
 
 This is the same tier as ktlint-clean and the exception/magic-string rules in
 [[code-conventions]] - not optional, not something to ask about per-feature.
