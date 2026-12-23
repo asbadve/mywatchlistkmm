@@ -1318,3 +1318,23 @@ Steps:
 Kotlin 2.5.0 is out (seen 2026-12-08). Nothing in Stages 1-2 requires it; take it on its own once
 CMP and the other libraries list it as supported, and re-run the klib check above for whatever
 moves with it.
+
+---
+
+## 28. Test Android Without the Emulator (link to evaluate, queued 2026-12-23)
+
+Requested: use the approach in this LinkedIn post for testing instead of the Android emulator:
+https://lnkd.in/p/e6JzXA2e
+
+**The post has not been read yet.** The cloud session that queued this could not open the link
+(`lnkd.in` is outside its network allowlist), so what it recommends is unknown. Don't assume a tool.
+
+Where the emulator is used today, i.e. what a replacement would have to cover:
+- `connectedDebugAndroidTest`, locally and in the Android job of `.github/workflows/ci.yml`.
+- The Maestro flows (`maestro/run.sh`), and the on-request AI journeys (`journeys/`).
+
+- [ ] Open the post and record here the tool's name, its docs link, and its limits.
+- [ ] Decide which of the uses above it can replace, and which still need an emulator or device.
+- [ ] Try it on one existing test or flow, and compare speed and reliability with the emulator.
+- [ ] If it holds up, make it the default: update `CLAUDE.md`, the testing-conventions and run-app
+  skills, `maestro/README.md`, and CI where they apply.
