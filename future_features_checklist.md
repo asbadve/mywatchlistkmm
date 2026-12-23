@@ -1321,20 +1321,112 @@ moves with it.
 
 ---
 
-## 28. Test Android Without the Emulator (link to evaluate, queued 2026-12-23)
+## 28. Test Android Without the Emulator: droidsim / `android apksim` (queued 2026-12-23)
 
-Requested: use the approach in this LinkedIn post for testing instead of the Android emulator:
-https://lnkd.in/p/e6JzXA2e
+**Goal**: use droidsim for quick Android checks (launch, screenshots, instrumented tests) instead
+of booting an emulator, and keep the emulator or a device for what droidsim can't do.
 
-**The post has not been read yet.** The cloud session that queued this could not open the link
-(`lnkd.in` is outside its network allowlist), so what it recommends is unknown. Don't assume a tool.
+**Sources**
+- Article (tajchert, 2026-12-14):
+  https://gist.github.com/tajchert/ccc05e87d94c3ab19b3e986afd504d0a
+- LinkedIn post that prompted this (not read, the link was blocked): https://lnkd.in/p/e6JzXA2e
 
-Where the emulator is used today, i.e. what a replacement would have to cover:
-- `connectedDebugAndroidTest`, locally and in the Android job of `.github/workflows/ci.yml`.
-- The Maestro flows (`maestro/run.sh`), and the on-request AI journeys (`journeys/`).
+**How far to trust this**: the facts below are the article's, read through a summary; **nothing has
+been run on this project**. The author measured one M-series Mac with Android CLI 1.1.17205650 and
+reverse-engineered the internals. There is no official documentation, so any update may change it.
+Lines marked *(our inference)* are ours, not the article's.
 
-- [ ] Open the post and record here the tool's name, its docs link, and its limits.
-- [ ] Decide which of the uses above it can replace, and which still need an emulator or device.
-- [ ] Try it on one existing test or flow, and compare speed and reliability with the emulator.
-- [ ] If it holds up, make it the default: update `CLAUDE.md`, the testing-conventions and run-app
-  skills, `maestro/README.md`, and CI where they apply.
+### What it is
+- A subcommand of the Android CLI (`android apksim`), delivered as a downloadable pack. Not a VM and
+  not Robolectric-style shadows: it runs the real AOSP Android 17 (API 37) framework on a host build
+  of ART, with system services replaced by in-process fakes (about 53 written, about 210 stubs).
+- Hosts: macOS arm64 and Linux x86_64 (**the author did not test Linux**). Intel Macs, Windows and
+  Linux ARM are rejected.
+- Install: `android update` fetches the pack (about 277 MB download, 590 MB on disk).
+
+### Reported numbers (one machine, few runs: orders of magnitude only)
+| | droidsim | Emulator |
+|---|---|---|
+| Memory | about 0.5 GB | about 4.1 GB (API 37) |
+| Ready to use | about 1-1.5 s (adbd mode) | about 10 s (snapshot boot) |
+| App launch to first frame | about 0.95 s warm, 6 s first run with install | - |
+| One search journey | 1.8 s | 5.4 s |
+| 27 instrumented tests, production Compose app | 185 s, **14 pass** | 432 s, **20 pass** |
+
+The last row is not like for like: failing tests end early. The article puts the gap down to Play
+Services, network toggles, lifecycle and deep links. A Room/feature test suite passed 16/16; an app
+with WebView and drag tests passed 0/16.
+
+### How to use it
+Every call needs `ANDROID_CLI_APKSIM=1`.
+
+Launch check, where exit code **124 is the pass** (still running at the timeout); 0 = exited
+normally, 1 = app crashed, 2 = could not start, 3 = ANR:
+```bash
+export ANDROID_CLI_APKSIM=1
+android --no-metrics apksim -- app.apk --headless --timeout 15 --instance a1 --profile phone
+[ $? -eq 124 ]
+```
+- Profiles: `phone`, `phone-small`, `foldable`, `tablet`, `tv`, `wear`, `auto`. Other flags:
+  `--fresh`, `--trace-services`.
+- Driving it: `screenshot out.png`, `input tap X Y`, `input swipe ...`, `input text "hello"`,
+  `input key KEYCODE`, `logcat`, `ctl <instance> windows|dump-views|quit`.
+
+Instrumented tests, through its adb server:
+```bash
+export ANDROID_CLI_APKSIM=1 ADB_MDNS=0 ADB_MDNS_OPENSCREEN=0
+android --no-metrics apksim -- adbd --port 5585 --headless --instance mydev &
+adb connect 127.0.0.1:5585
+adb -s 127.0.0.1:5585 install -r <app-debug.apk>
+adb -s 127.0.0.1:5585 install -r <app-debug-androidTest.apk>
+adb -s 127.0.0.1:5585 shell am instrument -w <test package>/androidx.test.runner.AndroidJUnitRunner
+```
+- `--instance` is required, or `am instrument` can't find the target package.
+- Pick a port and always pass `adb -s`: the default serial, `emulator-5554`, clashes with a real
+  emulator.
+- Detect it with `getprop ro.droidsim` = `1`, to skip unsupported tests with `assumeFalse`.
+- Its adb shell has only `pm`, `am`, `settings`, `getprop`, `wm`, `input`, `ls` and `echo`;
+  `sh -c` fails with 127.
+- To stop it, kill the process tree by PID; `pkill -f 'apksim -- adbd'` did not match.
+
+### What it can't do, and what that means here
+| Limit (article) | Effect on this app |
+|---|---|
+| Permissions start granted, no dialog, `pm revoke` ignored | Can't check the notification or camera permission prompts |
+| No deep links | Can't check the `mywatchlist://auth-callback` login return |
+| No background/lifecycle checks | Can't replace Maestro flow 06; WorkManager sync and reminder alarms also need a device *(our inference)* |
+| No network toggles (`svc wifi`/`svc data`) | Can't check offline favorites and the "not synced" markers |
+| WebView blank without a GPU flag, and missing under `am instrument` | Privacy policy screen needs a device |
+| No camera | QR transfer scanning needs a device |
+| adbd mode is phone-size only (411 dp) | Foldable/tablet layouts: screenshots with `--profile` only, not instrumented tests |
+| No cross-package UI Automator | Maestro probably won't work, as its driver is a separate app *(our inference)* |
+| Not for R8/minified builds or performance numbers | Release smoke run and scroll-jank measurements stay on a device |
+
+Google Play Services is also missing; the build files show no direct use of it *(our inference)*.
+
+Commenters on the gist report a Mac crashing at launch, and an app's root check rejecting droidsim.
+
+### Where it could fit
+- **Best candidate**: the `commonTest` UI tests that `connectedDebugAndroidTest` runs on Android.
+  They use fakes for the network, so most limits above don't apply *(our inference)*.
+- **Second**: launch checks and screenshots per profile, for the run-app and pr-screenshots skills.
+- **Stay on the emulator/device**: the Maestro flows, everything in the table above, and the CI
+  `android-device-tests` job (API 35, Linux) until droidsim is proven on Linux. droidsim is API 37
+  only, so it can't stand in for older versions (minSdk is 24).
+
+### Implementation Checklist
+- [ ] On an Apple Silicon Mac, run `android update` (ask the user first, see `CLAUDE.md`), then
+  check that `android --no-metrics apksim -- version` works.
+- [ ] Launch check with the debug APK, then screenshots with `phone`, `foldable` and `tablet`.
+- [ ] Run one UI test class in adbd mode, then the full suite. Compare pass count and time with the
+  emulator, and check the total matches: a process crash hides the tests after it.
+- [ ] Check whether `:composeApp:connectedDebugAndroidTest` can use the droidsim serial
+  (`ANDROID_SERIAL`). The cut-down adb shell may break Gradle's runner; if so, use `am instrument`.
+- [ ] See whether the 4 skipped `RegionPickerDialogUiTest` tests (`KNOWN_BUGS.md`) behave
+  differently. A pass there doesn't prove the race is gone on real devices.
+- [ ] Try one Maestro flow, to confirm or rule out the inference above.
+- [ ] If results are reliable: add a `droidsim.sh start|stop|serial` script (the article has a
+  pattern), pin the Android CLI version tested, and make it the default local check in `CLAUDE.md`
+  and the testing-conventions and run-app skills, listing what still needs an emulator.
+- [ ] Only then try Linux x86_64 as a separate, non-blocking CI job; update
+  `docs/ci-yml-explained.md` with any `ci.yml` change.
