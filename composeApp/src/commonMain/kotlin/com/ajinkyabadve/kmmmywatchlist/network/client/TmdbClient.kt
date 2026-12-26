@@ -61,6 +61,12 @@ private val tmdbClientConfig: HttpClientConfig<*>.() -> Unit = {
                 prettyPrint = true
                 isLenient = true
                 ignoreUnknownKeys = true
+                // TMDB sends null for fields it normally fills - e.g. a translation's
+                // "biography": null (seen on Jack Black's Japanese translation). Without this, one
+                // such field failed the whole response, and with it the screen. Coerced, a null
+                // for a non-null property with a default takes the default; properties without a
+                // default still fail as before.
+                coerceInputValues = true
             },
         )
     }
