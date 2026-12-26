@@ -1334,3 +1334,32 @@ Steps:
 Kotlin 2.5.0 is out (seen 2026-12-08). Nothing in Stages 1-2 requires it; take it on its own once
 CMP and the other libraries list it as supported, and re-run the klib check above for whatever
 moves with it.
+
+---
+
+## 28. Search In Place From the Home Bar (queued 2026-12-26)
+**Goal**: Type straight into the home screen's search bar and see results expand over the home
+screen - Material 3 Expressive's full search pattern - instead of tapping a field that navigates to
+the separate Search screen.
+
+Today (M3 Expressive phase 6): the home bar is `AppBarWithSearch`, but its field is `SearchBox`, a
+non-editable tap target that pushes `SearchKey`. That kept the Search screen, its back behaviour and
+the Maestro flows unchanged; this item is the follow-on the user asked to keep on the list.
+
+### Implementation Checklist
+- [ ] Field: `SearchBarDefaults.InputField` bound to the `AppBarWithSearch`'s `SearchBarState`.
+- [ ] Results: `ExpandedFullScreenSearchBar` on phones; `ExpandedDockedSearchBar` on medium/expanded
+  windows, where full screen would hide the side-by-side detail layout.
+- [ ] Move the query, filters (`ConnectedChoiceGroup`) and paged results out of the Search screen
+  into composables both can host - or retire `SearchKey` once the in-place version covers it.
+- [ ] Back: collapsing the expanded bar must come before leaving the tab; check Android predictive
+  back and the iOS back gesture.
+- [ ] Keep the search state across a result's detail screen and back (today the Search screen's
+  back stack entry does this for free).
+- [ ] Unit + Compose UI tests; update Maestro flows 02 and 04, which open details via the Search
+  screen (`subflows/open-search-result.yaml`).
+
+### Risks / open questions
+- `AppBarWithSearch`/`ExpandedFullScreenSearchBar` are `@ExperimentalMaterial3Api`.
+- Tablets: the Search screen currently gets the list-detail split; the expanded search bar is an
+  overlay, so results-plus-detail side by side needs its own design.

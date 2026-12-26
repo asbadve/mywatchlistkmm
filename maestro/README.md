@@ -66,7 +66,7 @@ maestro/run.sh --device <simulator UDID> --exclude-tags signed-in maestro/
 
 ## Screenshots in light and dark
 
-`screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie detail screen,
+`screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie and a person page, Search,
 Settings) once in the light theme and once in dark, then restores the device's own theme. It is a
 review aid for visual changes, not a test, so it sits outside the top level and `maestro test
 maestro/` skips it. Screenshots go to `build/maestro-screenshots/<platform>/`, named

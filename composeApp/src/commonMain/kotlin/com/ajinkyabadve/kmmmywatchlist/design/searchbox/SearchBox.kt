@@ -1,141 +1,70 @@
 package com.ajinkyabadve.kmmmywatchlist.design.searchbox
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SearchBarDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.LineHeightStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
-// TODO: Use the latest https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#SearchBar(androidx.compose.material3.SearchBarState,kotlin.Function0,androidx.compose.ui.Modifier,androidx.compose.ui.graphics.Shape,androidx.compose.material3.SearchBarColors,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp)
-@Suppress("ktlint:standard:function-naming", "LongParameterList", "FunctionNaming")
+/**
+ * The home screen's search field: a tap target that opens the Search screen, drawn as the input
+ * field of Material 3 Expressive's `AppBarWithSearch` (see `App.kt`'s `AppTopBar`). The bar draws
+ * the pill itself - shape, container color, width limits - so this is only the field's content:
+ * a search icon and [hint], at [SearchBarDefaults.InputFieldHeight].
+ *
+ * Platform equivalent: [SearchBarDefaults.InputField], the editable field `AppBarWithSearch`
+ * normally hosts. Not used because typing happens on the separate Search screen, which owns the
+ * query, filters and results; an editable field here would take focus and raise the keyboard only
+ * for the app to navigate away. Searching in place in the home bar is a planned feature
+ * (future_features_checklist.md).
+ *
+ * One button named by [hint]: the icon is decorative (no content description), so screen readers
+ * announce a single "Search for ..." button.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Suppress("ktlint:standard:function-naming", "FunctionNaming")
 @Composable
 fun SearchBox(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(50),
-    hint: String? = "hint text",
-    leftImageVector: ImageVector? = Icons.Filled.Search,
-    leftIconContentDescription: String? = null,
-    leftIconTint: Color = LocalContentColor.current,
+    hint: String = "",
     onClick: () -> Unit,
 ) {
-    InternalSearchBox(
-        shape = shape,
-        hint = hint ?: "",
-        leftIconPainter = rememberVectorPainter(leftImageVector ?: Icons.Filled.Search),
-        contentDescription = leftIconContentDescription,
-        modifier = modifier,
-        leftIconTint = leftIconTint,
-        onClick = onClick,
-    )
-}
-
-@Suppress("ktlint:standard:function-naming", "LongParameterList", "FunctionNaming")
-@Composable
-private fun InternalSearchBox(
-    shape: Shape,
-    hint: String,
-    leftIconPainter: Painter?,
-    contentDescription: String?,
-    modifier: Modifier = Modifier,
-    leftIconTint: Color = LocalContentColor.current,
-    onClick: () -> Unit,
-    enabled: Boolean = true,
-    interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
-) {
-    Column(
-        verticalArrangement = Arrangement.Center,
+    Row(
         modifier =
             modifier
-                .padding(end = 16.dp),
+                .fillMaxWidth()
+                .height(SearchBarDefaults.InputFieldHeight)
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = SearchBoxConstant.HORIZONTAL_PADDING),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(SearchBoxConstant.ICON_TEXT_GAP),
     ) {
-        BoxWithConstraints(
-            contentAlignment = Alignment.Center,
-            modifier =
-                Modifier
-                    .height(45.dp)
-                    .fillMaxWidth()
-                    .clip(shape)
-                    .background(MaterialTheme.colorScheme.secondaryContainer, shape)
-                    .clickable(
-                        onClick = onClick,
-                        enabled = enabled,
-                        role = Role.Button,
-                        interactionSource = interactionSource,
-                        indication =
-                            ripple(
-                                bounded = true,
-                            ),
-                    ),
-        ) {
-            // Hint text — centered in the full pill
-            Text(
-                hint,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 48.dp),
-                // leave room for icon on left
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
-                style =
-                    TextStyle(
-                        fontSize = 16.sp,
-                        lineHeight = 22.sp,
-                        lineHeightStyle =
-                            LineHeightStyle(
-                                alignment = LineHeightStyle.Alignment.Proportional,
-                                trim = LineHeightStyle.Trim.None,
-                            ),
-                    ),
-            )
-            // Search icon — pinned to start, vertically centered. Decorative: the whole pill is the
-            // button (named by the hint), so this is a plain 48dp slot - the IconButton it replaced
-            // had a no-op onClick that swallowed taps on the icon and showed up as a stray, unnamed
-            // extra button to screen readers.
-            if (leftIconPainter != null) {
-                Box(
-                    modifier = Modifier.align(Alignment.CenterStart).size(48.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painter = leftIconPainter,
-                        contentDescription = contentDescription,
-                        tint = leftIconTint,
-                    )
-                }
-            }
-        }
+        Icon(imageVector = Icons.Filled.Search, contentDescription = null)
+        Text(
+            text = hint,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
+}
+
+private object SearchBoxConstant {
+    val HORIZONTAL_PADDING = 16.dp
+    val ICON_TEXT_GAP = 16.dp
 }

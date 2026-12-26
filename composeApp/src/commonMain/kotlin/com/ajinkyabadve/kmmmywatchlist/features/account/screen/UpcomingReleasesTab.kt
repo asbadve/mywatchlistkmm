@@ -57,7 +57,7 @@ import com.ajinkyabadve.kmmmywatchlist.core.notification.rememberNotificationPer
 import com.ajinkyabadve.kmmmywatchlist.design.calendar.MonthCalendarCard
 import com.ajinkyabadve.kmmmywatchlist.design.calendar.monthNameRes
 import com.ajinkyabadve.kmmmywatchlist.design.calendar.weekdayNameRes
-import com.ajinkyabadve.kmmmywatchlist.design.movie.scrollableChips
+import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.design.pill.StatusPill
 import com.ajinkyabadve.kmmmywatchlist.design.timeline.TimelineEntryCard
 import com.ajinkyabadve.kmmmywatchlist.design.timeline.TimelineSectionHeader
@@ -286,10 +286,10 @@ private fun UpcomingFilterChips(
                 UpcomingFilter.TV -> stringResource(Res.string.upcoming_filter_tv)
             }
         }
-    scrollableChips(
-        selectedChip = filters.indexOf(selectedFilter),
-        chipItemList = labels,
-        onClick = { index -> onSelect(filters[index]) },
+    ConnectedChoiceGroup(
+        selectedIndex = filters.indexOf(selectedFilter),
+        options = labels,
+        onSelect = { index -> onSelect(filters[index]) },
     )
 }
 

@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.material3.toShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,6 +147,7 @@ fun PersonHeroSection(
     }
 }
 
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PersonAvatar(
     person: PersonDetail,
@@ -159,16 +162,22 @@ private fun PersonAvatar(
             density = density,
         )
     val fallbackPainter = painterResource(Res.drawable.baseline_person_24)
+    // Material 3 Expressive's one decorative shape in the app: the person page's photo is the
+    // hero moment of that screen, so it gets a scalloped "cookie" crop instead of a circle. Cast
+    // rows, person lists and search results keep circles, so the shape stays special. Cookie9Sided
+    // is the gentlest of the cookie shapes - it keeps a face recognisable, where bursts and clovers
+    // would cut into it. MaterialShapes is @ExperimentalMaterial3ExpressiveApi, in CMP commonMain.
+    val avatarShape = MaterialShapes.Cookie9Sided.toShape()
 
     Box(
         modifier =
             modifier
                 .size(PersonHeroConstant.AVATAR_SIZE_DP.dp)
-                .clip(CircleShape)
+                .clip(avatarShape)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 // A ring in the page background colour, so the avatar reads as sitting in front of
                 // the banner rather than punched out of it.
-                .border(3.dp, MaterialTheme.colorScheme.background, CircleShape),
+                .border(3.dp, MaterialTheme.colorScheme.background, avatarShape),
     ) {
         Image(
             painter =

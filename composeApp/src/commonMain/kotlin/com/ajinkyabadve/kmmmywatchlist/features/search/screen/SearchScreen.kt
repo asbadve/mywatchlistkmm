@@ -47,7 +47,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.asString
 import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
-import com.ajinkyabadve.kmmmywatchlist.design.movie.scrollableChips
+import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.ListState
 import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchFilter
 import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchMediaType
@@ -124,10 +124,10 @@ fun SearchScreen(
             },
             onBackClicked = onBackClicked,
         )
-        scrollableChips(
-            selectedChip = SearchFilter.entries.indexOf(viewModel.selectedFilter),
-            chipItemList = SearchFilter.entries.map { stringResource(it.label) },
-            onClick = { index -> viewModel.onFilterSelected(SearchFilter.entries[index]) },
+        ConnectedChoiceGroup(
+            selectedIndex = SearchFilter.entries.indexOf(viewModel.selectedFilter),
+            options = SearchFilter.entries.map { stringResource(it.label) },
+            onSelect = { index -> viewModel.onFilterSelected(SearchFilter.entries[index]) },
         )
         SearchResults(
             viewModel = viewModel,
