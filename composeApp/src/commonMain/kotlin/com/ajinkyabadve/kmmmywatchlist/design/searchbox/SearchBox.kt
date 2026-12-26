@@ -3,7 +3,6 @@ package com.ajinkyabadve.kmmmywatchlist.design.searchbox
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -36,8 +36,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_dark_secondaryContainer
-import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_light_secondaryContainer
 
 // TODO: Use the latest https://developer.android.com/reference/kotlin/androidx/compose/material3/package-summary#SearchBar(androidx.compose.material3.SearchBarState,kotlin.Function0,androidx.compose.ui.Modifier,androidx.compose.ui.graphics.Shape,androidx.compose.material3.SearchBarColors,androidx.compose.ui.unit.Dp,androidx.compose.ui.unit.Dp)
 @Suppress("ktlint:standard:function-naming", "LongParameterList", "FunctionNaming")
@@ -88,7 +86,7 @@ private fun InternalSearchBox(
                     .height(45.dp)
                     .fillMaxWidth()
                     .clip(shape)
-                    .background(getBackgroundColor(isSystemInDarkTheme()), shape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer, shape)
                     .clickable(
                         onClick = onClick,
                         enabled = enabled,
@@ -141,10 +139,3 @@ private fun InternalSearchBox(
         }
     }
 }
-
-private fun getBackgroundColor(isDark: Boolean) =
-    if (isDark) {
-        md_theme_dark_secondaryContainer
-    } else {
-        md_theme_light_secondaryContainer
-    }

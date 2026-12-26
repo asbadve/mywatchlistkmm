@@ -3,6 +3,8 @@ package com.ajinkyabadve.kmmmywatchlist.core.ui.hero
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -79,6 +81,35 @@ class MediaActionButtonsUiTest {
 
             assertEquals(true, favoriteClicked)
             assertEquals(true, watchlistClicked)
+        }
+
+    /**
+     * Favorite and Watchlist are toggle buttons: their state is exposed as checked/unchecked
+     * semantics (what TalkBack, VoiceOver and Maestro read), not only as a different icon - and
+     * Add to list is a plain button that still reaches its callback.
+     */
+    @Test
+    fun testFavoriteAndWatchlistExposeCheckedStateAndAddToListClicks() =
+        runComposeUiTest {
+            var addToListClicked = false
+            setContent {
+                MediaActionButtons(
+                    isFavorite = true,
+                    isInWatchlist = false,
+                    showAddToList = true,
+                    isLoading = false,
+                    colors = colors(),
+                    onFavoriteClick = {},
+                    onWatchlistClick = {},
+                    onAddToListClick = { addToListClicked = true },
+                )
+            }
+
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.FAVORITE_CONTENT_DESCRIPTION).assertIsOn()
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.WATCHLIST_CONTENT_DESCRIPTION).assertIsOff()
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.ADD_TO_LIST_CONTENT_DESCRIPTION).performClick()
+
+            assertEquals(true, addToListClicked)
         }
 
     /** `showAddToList = false` (the TV case) draws no add-to-list icon at all. */

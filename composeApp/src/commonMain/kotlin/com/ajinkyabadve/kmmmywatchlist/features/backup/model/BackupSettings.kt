@@ -14,6 +14,7 @@ data class BackupSettings(
     val fallbackRegion: String? = null,
     val restrictedMode: Boolean? = null,
     val trendingAutoScroll: Boolean? = null,
+    val dynamicColor: Boolean? = null,
     val episodeNotifications: Boolean? = null,
     val episodeAlertPromptSeen: Boolean? = null,
     val discoverMovieFilters: DiscoverFilters? = null,

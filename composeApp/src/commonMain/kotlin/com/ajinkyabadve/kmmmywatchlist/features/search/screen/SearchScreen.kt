@@ -17,7 +17,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.asString
+import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
 import com.ajinkyabadve.kmmmywatchlist.design.movie.scrollableChips
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.ListState
 import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchFilter
@@ -235,8 +235,8 @@ private fun SearchStatus(
     hasResults: Boolean,
 ) {
     when {
-        viewModel.listState == ListState.LOADING -> CenteredBox { CircularProgressIndicator() }
-        viewModel.listState == ListState.PAGINATING -> CenteredBox { CircularProgressIndicator() }
+        viewModel.listState == ListState.LOADING -> CenteredBox { AppLoadingIndicator() }
+        viewModel.listState == ListState.PAGINATING -> CenteredBox { AppLoadingIndicator() }
         viewModel.listState == ListState.ERROR || viewModel.listState == ListState.NETWORK_ERROR ->
             CenteredBox {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {

@@ -1,0 +1,56 @@
+# Settings' "Use wallpaper colours" switch: off out of the box (the app keeps its own green theme),
+# turns on and back off. Android 12+ only - iOS has no wallpaper palette, so the row is absent there.
+# Signed in or out: the Account button is labelled "Account" signed out, the username signed in.
+#   maestro test -e TMDB_USERNAME=<username> maestro/11-dynamic-color.yaml
+# Assumes an Android emulator on API 31+ (the row is hidden below that, like on iOS).
+appId: ${APP_ID}
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    when:
+      visible: "Account"
+    commands:
+      - tapOn: "Account"
+- runFlow:
+    when:
+      notVisible: "Region"
+    commands:
+      - tapOn: ${TMDB_USERNAME}
+- assertVisible: "Region"
+- scrollUntilVisible:
+    element: "Autoscroll trending carousels"
+    direction: DOWN
+    timeout: 10000
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - scrollUntilVisible:
+          element: "Use wallpaper colours"
+          direction: DOWN
+          timeout: 10000
+      # `checked` sits on the switch row, not on its label text (which always reads unchecked), so
+      # match the row containing the label. "Off" is checked as "no checked row contains it":
+      # the screen's containers also contain the label and are never checked.
+      - assertNotVisible:
+          checked: true
+          containsDescendants:
+            - text: "Use wallpaper colours"
+      - tapOn: "Use wallpaper colours"
+      - assertVisible:
+          checked: true
+          containsDescendants:
+            - text: "Use wallpaper colours"
+      # Undo, so the next run (and the person using this device) starts from the default again.
+      - tapOn: "Use wallpaper colours"
+      - assertNotVisible:
+          checked: true
+          containsDescendants:
+            - text: "Use wallpaper colours"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertNotVisible: "Use wallpaper colours"
+- runFlow: subflows/close-account-screen.yaml
+- assertVisible: "Trending Movies"

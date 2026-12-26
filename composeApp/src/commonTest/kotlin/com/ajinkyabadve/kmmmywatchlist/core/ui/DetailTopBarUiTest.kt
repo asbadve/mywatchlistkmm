@@ -75,7 +75,7 @@ class DetailTopBarUiTest {
         runComposeUiTest {
             var backCount = 0
             setContent {
-                AppTheme(useDarkTheme = false) {
+                AppTheme(useDarkTheme = false, dynamicColor = false) {
                     DetailTopBar(title = TITLE, onBackClicked = { backCount++ }, isScrolledPastHero = false)
                 }
             }
