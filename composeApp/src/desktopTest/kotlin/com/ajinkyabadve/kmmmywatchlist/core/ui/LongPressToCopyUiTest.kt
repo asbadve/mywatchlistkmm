@@ -8,7 +8,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
-import androidx.compose.ui.platform.NativeClipboard
 import androidx.compose.ui.platform.asAwtTransferable
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -29,7 +28,7 @@ private const val BASELINE_CLIPBOARD_TEXT = "unrelated pre-existing clipboard co
 // In-memory fake so these tests never touch the real host clipboard - the desktop actual backs
 // LocalClipboard with the real AWT system clipboard, which is unavailable on a headless CI runner
 // (no X server) and throws/no-ops instead of storing text there. Lives in desktopTest because
-// NativeClipboard is a different type per platform, and reading the text back goes through AWT.
+// reading the text back goes through AWT (ClipEntry.asAwtTransferable).
 private class FakeClipboard : Clipboard {
     private var stored: ClipEntry? = null
 
@@ -38,8 +37,6 @@ private class FakeClipboard : Clipboard {
     override suspend fun setClipEntry(clipEntry: ClipEntry?) {
         stored = clipEntry
     }
-
-    override val nativeClipboard: NativeClipboard = Any()
 
     @OptIn(ExperimentalComposeUiApi::class)
     fun storedText(): String? = stored?.asAwtTransferable?.getTransferData(DataFlavor.stringFlavor) as? String

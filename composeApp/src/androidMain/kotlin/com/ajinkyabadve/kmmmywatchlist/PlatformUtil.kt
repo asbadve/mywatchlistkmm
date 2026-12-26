@@ -6,6 +6,7 @@ import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.accessibility.AccessibilityManager
 import com.russhwolf.settings.SharedPreferencesSettings
+import java.util.Locale
 
 actual fun getPlatformName(): String = "Android"
 
@@ -38,3 +39,5 @@ actual fun isScreenReaderActive(): Boolean {
 actual fun usesNativeAnimatedSplash(): Boolean = true
 
 actual fun supportsLocalBackup(): Boolean = true
+
+actual fun deviceRegionCode(): String = Locale.getDefault().country

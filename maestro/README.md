@@ -23,7 +23,24 @@ are in neither Favorites nor Watchlist and there is no list named "Maestro test 
 run can leave something behind; check those three before re-running.
 
 `subflows/` holds shared steps (fresh launch + privacy consent, open a search result, the
-favorite/watchlist round trip).
+favorite/watchlist round trip). `dismiss-notification-prompt.yaml` answers "Not now" to the
+notification opt-in dialog that favoriting a TV show (or person/collection) shows until it has
+been answered once on that install - call it after any step that can trigger it.
+
+## Adding a flow
+
+Every user-visible feature adds a flow here, or extends the one that already covers its screen
+(see `.claude/skills/testing-conventions/SKILL.md`). Flows are kept in the repo, never only in a
+scratch folder.
+- Name it `NN-<feature>.yaml` with the next free number, add it to `config.yaml`'s `flowsOrder`
+  and to the table above.
+- Start with `runFlow: subflows/launch-fresh.yaml`; use `appId: ${APP_ID}`, never a hard-coded id.
+- Tag `signed-in` if it needs a TMDB account, `signed-out` if it only works without one. A flow
+  that writes to the account must undo its own changes.
+- Select by visible text or content description; nothing that changes daily (Trending, dates).
+- If the layout differs between phone and tablet, branch on `${WINDOW}` (see "Phone vs tablet");
+  if a step differs on iOS, use the platform subflows (`go-back`, `hide-keyboard`).
+- Run it on Android and iOS before calling the feature done.
 
 ## Run
 

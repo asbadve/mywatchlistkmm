@@ -1,6 +1,7 @@
 package com.ajinkyabadve.kmmmywatchlist
 
 import com.russhwolf.settings.PreferencesSettings
+import java.util.Locale
 import java.util.prefs.Preferences
 
 actual fun getPlatformName(): String = "Desktop"
@@ -29,3 +30,5 @@ actual fun isScreenReaderActive(): Boolean = false
 actual fun usesNativeAnimatedSplash(): Boolean = false
 
 actual fun supportsLocalBackup(): Boolean = true
+
+actual fun deviceRegionCode(): String = Locale.getDefault().country

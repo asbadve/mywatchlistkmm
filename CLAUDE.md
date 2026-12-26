@@ -69,6 +69,8 @@ zero violations before finalizing; `ktlintFormat` auto-fixes most).
 Default on-device check is the **Maestro** flows in `maestro/`, run via `maestro/run.sh` (see
 `maestro/README.md`). The AI-interpreted XML journeys in `journeys/*.xml` (see
 `journeys/README.md`) cost tokens - run them **only when the user asks**.
+Every user-visible feature adds or extends a flow in `maestro/` and commits it with the feature
+(testing-conventions, item 3; `maestro/README.md` "Adding a flow").
 - **Save progress after every journey**: Write/update the result file for each journey
   (`journeys/results/<yyyy-mm-dd>/<platform>/<journey>.md` + screenshots, and update
   `<platform>/results.md` summary status) immediately as soon as that journey finishes — never batch

@@ -1299,11 +1299,27 @@ Kotlin 2.5 needed.**
   foundation-layout sources). `mediaQuery` / `UiMediaScope` are still `@ExperimentalMediaQueryApi`.
 
 Steps:
-- [ ] Bump `compose` to 1.13.0 and the two Material3 add-ons to 1.13.0; compileSdk 37.1 (and in
-  CI's SDK setup - update docs/ci-yml-explained.md with any ci.yml change).
-- [ ] Verify: ktlint, assembleDebug, desktopTest, `compileKotlinIosSimulatorArm64`,
+- [x] Bump `compose` to 1.13.0 and the two Material3 add-ons to 1.13.0; compileSdk 37.1 (and in
+  CI's SDK setup - update docs/ci-yml-explained.md with any ci.yml change). Done 2026-12-20 on
+  `chore/cmp-1.13`: also `componentsResources` 1.8.0 -> 1.13.0 and `androidx-compose-ui-test`
+  1.11.2 -> 1.13.0 (what Android now resolves). No ci.yml change: CI's SDK setup installs only
+  platform-tools and Gradle fetches the 37.1 platform itself. Code fallout:
+  - Material3 1.5 moved `ExposedDropdownMenu` out of `ExposedDropdownMenuBoxScope` into a
+    top-level extension (old member HIDDEN) - `DiscoverFilterDialog` needed the import.
+  - `ListItem(headlineContent = ...)` deprecated - `SettingsRow` now uses the `onClick` overload;
+    `SettingsSwitchRow` the content overload (the `checked` overload announces a Checkbox).
+  - `Locale.current` deprecated outside composition - new `expect fun deviceRegionCode()`, injected
+    into `RegionRepositoryImpl`.
+  - `Clipboard.nativeClipboard` deprecated with a default - test fake's override removed.
+- [x] Verify: ktlint, assembleDebug, desktopTest, `compileKotlinIosSimulatorArm64`,
   `compileKotlinJs`, compile warnings for new deprecations, then the Maestro flows on Android and
   iOS (`maestro/run.sh`), and a packaged desktop build for the JRE-fonts change.
+  2026-12-20: all compile/lint clean, no new deprecations; desktopTest 948/948, iOS simulator
+  820/820; Android emulator 816/822 - the 6 failures also fail on master on the local small-phone
+  AVD (pass on CI's pixel_6), so not from this upgrade. Maestro signed-out 6/6 on Android and iOS;
+  packaged desktop app renders text fine (no `stripJreFonts` change needed). Signed in, all 9
+  flows pass on Android and iOS, after 08 learned to dismiss the notification opt-in dialog
+  (`subflows/dismiss-notification-prompt.yaml`).
 - [ ] Then consider `FlexBox` where `FlowRow` is used today (detail meta/hero sections,
   `DirectedByLine`, `DiscoverFilterDialog`, `UpcomingReleasesTab`). `Grid` is a non-lazy layout,
   so it does *not* replace the app's paged `LazyVerticalGrid(GridCells.Adaptive)` lists - only

@@ -1,7 +1,7 @@
 package com.ajinkyabadve.kmmmywatchlist.features.settings.repository
 
-import androidx.compose.ui.text.intl.Locale
 import com.ajinkyabadve.kmmmywatchlist.core.constant.RegionConstant
+import com.ajinkyabadve.kmmmywatchlist.deviceRegionCode
 import com.ajinkyabadve.kmmmywatchlist.features.settings.model.WatchProviderRegion
 import com.ajinkyabadve.kmmmywatchlist.features.settings.model.WatchProviderRegionsResponse
 import com.ajinkyabadve.kmmmywatchlist.network.client.TmdbClient
@@ -38,6 +38,7 @@ interface RegionRepository {
 class RegionRepositoryImpl(
     private val tmdbClient: TmdbClient = TmdbClient.TmdbApiClient.newInstance,
     private val settings: Settings = com.ajinkyabadve.kmmmywatchlist.createSettings(),
+    private val deviceRegion: () -> String = ::deviceRegionCode,
 ) : RegionRepository {
     private val json = Json { ignoreUnknownKeys = true }
     private val regionListSerializer = ListSerializer(WatchProviderRegion.serializer())
@@ -94,8 +95,7 @@ class RegionRepositoryImpl(
     override fun getSelectedRegion(): String {
         val stored = settings.getString(RegionConstant.KEY_SELECTED_REGION, "")
         if (stored.isNotEmpty()) return stored
-        val deviceRegion = Locale.current.region.uppercase()
-        return deviceRegion.ifEmpty { RegionConstant.US }
+        return deviceRegion().uppercase().ifEmpty { RegionConstant.US }
     }
 
     override fun setSelectedRegion(regionCode: String) {

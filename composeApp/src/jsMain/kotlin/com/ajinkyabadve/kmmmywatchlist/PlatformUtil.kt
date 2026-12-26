@@ -1,5 +1,6 @@
 package com.ajinkyabadve.kmmmywatchlist
 
+import androidx.compose.ui.text.intl.Locale
 import com.russhwolf.settings.StorageSettings
 import kotlinx.browser.localStorage
 import kotlinx.browser.window
@@ -28,3 +29,7 @@ actual fun isScreenReaderActive(): Boolean = false
 actual fun usesNativeAnimatedSplash(): Boolean = false
 
 actual fun supportsLocalBackup(): Boolean = false
+
+// Compose's Locale(languageTag) parses a BCP 47 tag ("en-US", "zh-Hant-TW") - only Locale.current is
+// deprecated, not the constructor.
+actual fun deviceRegionCode(): String = Locale(window.navigator.language).region
