@@ -8,4 +8,5 @@ data class SettingsRowVisibility(
     val releaseReminders: Boolean,
     val backup: Boolean,
     val debug: Boolean,
+    val dynamicColor: Boolean = false,
 )

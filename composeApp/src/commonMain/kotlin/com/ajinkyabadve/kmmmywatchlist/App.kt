@@ -10,30 +10,28 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationDrawerItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.PermanentDrawerSheet
+import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.ShortNavigationBar
+import androidx.compose.material3.ShortNavigationBarArrangement
+import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
+import androidx.compose.material3.WideNavigationRail
+import androidx.compose.material3.WideNavigationRailDefaults
+import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
@@ -89,6 +87,8 @@ import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.MovieDetail
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.ReleaseReminderCoordinator
 import com.ajinkyabadve.kmmmywatchlist.features.person.screen.detail.PersonDetailScreen
 import com.ajinkyabadve.kmmmywatchlist.features.search.screen.SearchScreen
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepository
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.trending.screen.MyFavScreenTab
 import com.ajinkyabadve.kmmmywatchlist.features.trending.screen.PersonScreenTab
 import com.ajinkyabadve.kmmmywatchlist.features.trending.screen.TrendingScreenTab
@@ -157,7 +157,9 @@ internal fun App(calculateWindowSizeClass: WindowSizeClass) {
         LocalViewModelStoreOwner provides appViewModelStoreOwner,
         LocalAppViewModelStoreOwner provides appViewModelStoreOwner,
     ) {
-        AppTheme {
+        val dynamicColorRepository: DynamicColorRepository = remember { DynamicColorRepositoryImpl() }
+        val dynamicColorEnabled by dynamicColorRepository.isDynamicColorEnabledFlow.collectAsState()
+        AppTheme(dynamicColor = dynamicColorEnabled) {
             // Shown once per process launch, ahead of everything else - see SplashScreen's kdoc for
             // the animation this reproduces. Skipped on Android: usesNativeAnimatedSplash() is only
             // true there, where the native splash theme (styles.xml, splash_icon_animated.xml)
@@ -222,74 +224,40 @@ fun MainAppScreen(windowSize: WindowSize) {
     }
 
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
+    // M3 Expressive navigation: the short navigation bar (vertical items when compact, horizontal
+    // when medium) and the collapsed wide navigation rail, as picked by navigationSuiteType() -
+    // the baseline NavigationBar/NavigationRail are "no longer recommended" by the guidelines.
+    // Expanded windows always get the rail, except tabletop posture, where the top half is too
+    // short for one.
     val layoutType =
         if (windowSize.isExpanded() && !adaptiveInfo.windowPosture.isTabletop) {
-            NavigationSuiteType.NavigationRail
+            NavigationSuiteType.WideNavigationRailCollapsed
         } else {
-            NavigationSuiteScaffoldDefaults.calculateFromAdaptiveInfo(adaptiveInfo)
+            NavigationSuiteScaffoldDefaults.navigationSuiteType(adaptiveInfo)
         }
 
     Row(modifier = Modifier.fillMaxSize()) {
-        if (layoutType == NavigationSuiteType.NavigationDrawer) {
-            PermanentDrawerSheet(
-                modifier = Modifier.width(NavigationConstants.NAVIGATION_DRAWER_WIDTH),
-                drawerContainerColor = MaterialTheme.colorScheme.background,
-                drawerContentColor = MaterialTheme.colorScheme.onSurface,
-                drawerShape = androidx.compose.ui.graphics.RectangleShape,
+        if (layoutType.isRail()) {
+            WideNavigationRail(
+                colors = WideNavigationRailDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
+                arrangement = Arrangement.Center,
             ) {
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    bottomNavItems.forEach { item ->
-                        val selected = topLevelBackStack.topLevelKey == item.key
-                        NavigationDrawerItem(
-                            selected = selected,
-                            onClick = {
-                                topLevelBackStack.switchTopLevel(item.key)
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = item.label,
-                                )
-                            },
-                            label = { Text(item.label) },
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = NavigationConstants.NAVIGATION_DRAWER_ITEM_HORIZONTAL_PADDING)
-                                    .padding(vertical = NavigationConstants.NAVIGATION_DRAWER_ITEM_VERTICAL_PADDING),
-                        )
-                    }
-                }
-            }
-        } else if (layoutType == NavigationSuiteType.NavigationRail) {
-            NavigationRail(
-                containerColor = MaterialTheme.colorScheme.background,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-            ) {
-                Column(
-                    modifier = Modifier.fillMaxHeight(),
-                    verticalArrangement = Arrangement.Center,
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                ) {
-                    bottomNavItems.forEach { item ->
-                        val selected = topLevelBackStack.topLevelKey == item.key
-                        NavigationRailItem(
-                            selected = selected,
-                            onClick = {
-                                topLevelBackStack.switchTopLevel(item.key)
-                            },
-                            icon = {
-                                Icon(
-                                    painter = painterResource(item.icon),
-                                    contentDescription = item.label,
-                                )
-                            },
-                            label = { Text(item.label) },
-                            modifier = Modifier.padding(vertical = NavigationConstants.NAVIGATION_RAIL_ITEM_VERTICAL_PADDING),
-                        )
-                    }
+                bottomNavItems.forEach { item ->
+                    WideNavigationRailItem(
+                        selected = topLevelBackStack.topLevelKey == item.key,
+                        onClick = { topLevelBackStack.switchTopLevel(item.key) },
+                        icon = {
+                            // null: the label right beside it already names the item - a description here
+                            // makes TalkBack read it twice and gives Maestro a second "Trending" to match.
+                            Icon(
+                                painter = painterResource(item.icon),
+                                contentDescription = null,
+                            )
+                        },
+                        label = { Text(item.label) },
+                        railExpanded = false,
+                        modifier = Modifier.padding(vertical = NavigationConstants.NAVIGATION_RAIL_ITEM_VERTICAL_PADDING),
+                    )
                 }
             }
         }
@@ -406,9 +374,12 @@ private fun MainAppScaffoldContent(
                 .nestedScroll(topBarScrollBehavior.nestedScrollConnection),
         topBar = topBarContent,
         bottomBar = {
-            if (layoutType != NavigationSuiteType.NavigationDrawer && layoutType != NavigationSuiteType.NavigationRail) {
-                NavigationBar(
-                    // Collapse only the bar's own chrome: NavigationBar is what consumes the
+            if (!layoutType.isRail()) {
+                // Medium windows (e.g. a phone in landscape) get the short bar's horizontal items,
+                // grouped in the middle rather than stretched across the whole width.
+                val isMediumBar = layoutType == NavigationSuiteType.ShortNavigationBarMedium
+                ShortNavigationBar(
+                    // Collapse only the bar's own chrome: ShortNavigationBar is what consumes the
                     // bottom system inset, so letting it reach zero would slide the content
                     // under the gesture bar.
                     modifier =
@@ -418,21 +389,23 @@ private fun MainAppScaffoldContent(
                         ),
                     containerColor = MaterialTheme.colorScheme.background,
                     contentColor = MaterialTheme.colorScheme.onSurface,
+                    arrangement =
+                        if (isMediumBar) ShortNavigationBarArrangement.Centered else ShortNavigationBarArrangement.EqualWeight,
                 ) {
                     bottomNavItems.forEach { item ->
-                        val selected = topLevelBackStack.topLevelKey == item.key
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = {
-                                topLevelBackStack.switchTopLevel(item.key)
-                            },
+                        ShortNavigationBarItem(
+                            selected = topLevelBackStack.topLevelKey == item.key,
+                            onClick = { topLevelBackStack.switchTopLevel(item.key) },
                             icon = {
+                                // null: the label right beside it already names the item - a description here
+                                // makes TalkBack read it twice and gives Maestro a second "Trending" to match.
                                 Icon(
                                     painter = painterResource(item.icon),
-                                    contentDescription = item.label,
+                                    contentDescription = null,
                                 )
                             },
                             label = { Text(item.label) },
+                            iconPosition = if (isMediumBar) NavigationItemIconPosition.Start else NavigationItemIconPosition.Top,
                         )
                     }
                 }
@@ -735,3 +708,7 @@ private fun AppTopBar(
 }
 
 internal expect fun openUrl(url: String?)
+
+/** Whether this layout shows a navigation rail at the side rather than a bar at the bottom. */
+private fun NavigationSuiteType.isRail(): Boolean =
+    this == NavigationSuiteType.WideNavigationRailCollapsed || this == NavigationSuiteType.WideNavigationRailExpanded

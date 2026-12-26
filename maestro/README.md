@@ -15,6 +15,7 @@ an element is missing. Use these by default; run the XML journeys only when aske
 | `08-signed-in-tv-favorites-watchlist.yaml` | - | Signed in: the same for "Breaking Bad" (TV chip) |
 | `09-signed-in-lists.yaml` | - | Signed in: create "Maestro test list", add "Inception" from its detail screen, remove it, delete the list |
 | `10-signed-in-account.yaml` | - | Signed in: avatar shows the username, Account dialog shows "Log out" (not tapped) |
+| `11-dynamic-color.yaml` | - | Signed in or out. Android 12+: "Use wallpaper colours" is off by default, toggles on and back off. iOS: the row is absent |
 
 03 is tagged `signed-out` (it taps the "Account" label, which becomes the username once signed
 in); 07-10 are tagged `signed-in`. 07-10 write to the real TMDB
@@ -63,6 +64,22 @@ maestro/run.sh --device emulator-5556 maestro/01-tab-navigation.yaml   # one flo
 maestro/run.sh --device <simulator UDID> --exclude-tags signed-in maestro/
 ```
 
+## Screenshots in light and dark
+
+`screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie detail screen,
+Settings) once in the light theme and once in dark, then restores the device's own theme. It is a
+review aid for visual changes, not a test, so it sits outside the top level and `maestro test
+maestro/` skips it. Screenshots go to `build/maestro-screenshots/<platform>/`, named
+`<theme>-NN-<screen>.png`.
+
+```bash
+maestro/screenshots.sh --device emulator-5554 -e TMDB_USERNAME=<username>   # Android
+maestro/screenshots.sh --device <simulator UDID> -e TMDB_USERNAME=<username>  # iOS
+```
+
+Leave out `TMDB_USERNAME` when signed out. Add a screen by adding a step and a `takeScreenshot` to
+the tour.
+
 ## Android vs iOS
 
 - **Back**: `subflows/go-back.yaml` - system back on Android; on iOS, which has none, the app's
@@ -80,7 +97,7 @@ really differs. Everything else matches by text, so it works at any size, and sc
 
 | Difference (App.kt) | compact (phone, < 600dp) | medium (600-839dp) | expanded (>= 840dp) | Checked in |
 |---|---|---|---|---|
-| Top-level navigation | bottom bar | Material3's default - not checked | side rail | `subflows/assert-navigation-layout.yaml` (01) |
+| Top-level navigation | short bottom bar | side rail; short bar with side-by-side items if the window is short or tabletop - not checked | side rail | `subflows/assert-navigation-layout.yaml` (01) |
 | Account screen | full screen, "Back" arrow | dialog, "Close" | dialog, "Close" | `subflows/assert-account-presentation.yaml`, `close-account-screen.yaml` (03, 10) |
 | Detail screens | one column | 50/50 split inside the screen | 50/50 split | not asserted; flows scroll to "Overview", which is below the fold on wide layouts |
 

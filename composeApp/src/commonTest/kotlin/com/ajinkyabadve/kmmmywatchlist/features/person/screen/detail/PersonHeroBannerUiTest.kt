@@ -69,7 +69,7 @@ class PersonHeroBannerUiTest {
     fun testAttributionSurvivesLightTheme() =
         runComposeUiTest {
             setContent {
-                AppTheme(useDarkTheme = false) {
+                AppTheme(useDarkTheme = false, dynamicColor = false) {
                     PersonHeroBanner(
                         credit = credit,
                         onCreditClicked = {},

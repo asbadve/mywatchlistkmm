@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -50,6 +49,7 @@ import com.ajinkyabadve.kmmmywatchlist.core.WindowSize
 import com.ajinkyabadve.kmmmywatchlist.core.asString
 import com.ajinkyabadve.kmmmywatchlist.core.notification.NotificationScheduler
 import com.ajinkyabadve.kmmmywatchlist.core.notification.rememberNotificationPermissionRequester
+import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
 import com.ajinkyabadve.kmmmywatchlist.core.ui.DetailTopBar
 import com.ajinkyabadve.kmmmywatchlist.core.ui.MediaListRow
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.NotificationOptInDialog
@@ -125,7 +125,7 @@ fun CollectionDetailScreen(
         ) {
             when (val state = uiState) {
                 is CollectionDetailState.Loading -> {
-                    CircularProgressIndicator(modifier = Modifier.align(Alignment.Center))
+                    AppLoadingIndicator(modifier = Modifier.align(Alignment.Center))
                 }
 
                 is CollectionDetailState.Error -> {

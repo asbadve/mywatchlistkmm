@@ -1,0 +1,50 @@
+# Screenshot tour of the main screens, for checking a visual change in light and dark. Not a test:
+# it asserts only enough to know each screen has loaded. Lives outside maestro/'s top level, so
+# `maestro test maestro/` never runs it. Run it through maestro/screenshots.sh, which sets the
+# device theme, passes THEME, and collects the screenshots into one folder.
+# Signed in or out. Signed in, pass TMDB_USERNAME (the Account button carries the username) and
+# the detail screen shows its Favorite/Watchlist/Add-to-list buttons.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-01-trending
+- tapOn: "Movies"
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-02-movies
+- tapOn: "My Fav"
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-03-my-fav
+- tapOn: "Trending"
+- runFlow:
+    file: ../subflows/open-search-result.yaml
+    env:
+      QUERY: "Inception"
+- extendedWaitUntil:
+    visible: "Directed by.*"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-04-movie-detail
+- runFlow: ../subflows/go-back.yaml
+- runFlow: ../subflows/hide-keyboard.yaml
+- runFlow: ../subflows/go-back.yaml
+- runFlow:
+    when:
+      visible: "Account"
+    commands:
+      - tapOn: "Account"
+- runFlow:
+    when:
+      notVisible: "Region"
+    commands:
+      - tapOn: ${TMDB_USERNAME}
+- extendedWaitUntil:
+    visible: "Region"
+    timeout: 10000
+- takeScreenshot: ${THEME}-05-settings
+- scrollUntilVisible:
+    element: "Episode notifications"
+    direction: DOWN
+    timeout: 10000
+- takeScreenshot: ${THEME}-06-settings-switches
+- runFlow: ../subflows/close-account-screen.yaml

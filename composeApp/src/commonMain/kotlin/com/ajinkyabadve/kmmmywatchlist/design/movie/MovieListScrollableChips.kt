@@ -1,6 +1,5 @@
 package com.ajinkyabadve.kmmmywatchlist.design.movie
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyRow
@@ -13,8 +12,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_dark_secondaryContainer
-import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_light_secondaryContainer
 
 @Composable
 fun scrollableChips(
@@ -24,7 +21,7 @@ fun scrollableChips(
     isLoadingState: Boolean = false,
 ) {
     val selectionColor: @Composable (Boolean) -> Color = { selection ->
-        if (selection) MaterialTheme.colorScheme.primaryContainer else getBackgroundColor(isSystemInDarkTheme())
+        if (selection) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
     }
     LazyRow(
 //        modifier = Modifier.background(if (isSystemInDarkTheme()) md_theme_dark_surface else md_theme_light_surface),
@@ -56,10 +53,3 @@ fun scrollableChips(
         }
     }
 }
-
-private fun getBackgroundColor(isDark: Boolean) =
-    if (isDark) {
-        md_theme_dark_secondaryContainer
-    } else {
-        md_theme_light_secondaryContainer
-    }

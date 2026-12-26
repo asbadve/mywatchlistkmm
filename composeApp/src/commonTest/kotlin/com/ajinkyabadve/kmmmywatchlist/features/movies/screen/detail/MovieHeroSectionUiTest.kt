@@ -277,7 +277,7 @@ class MovieHeroSectionUiTest {
     fun testRendersTheWholeHeroInLightTheme() =
         runComposeUiTest {
             setContent {
-                AppTheme(useDarkTheme = false) {
+                AppTheme(useDarkTheme = false, dynamicColor = false) {
                     HeroTestSurface {
                         MovieHeroSection(
                             detail =

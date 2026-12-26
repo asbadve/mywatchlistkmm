@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.TmdbList
 import com.ajinkyabadve.kmmmywatchlist.features.auth.model.UserSession
 import mywatchlist.composeapp.generated.resources.Res
@@ -95,7 +96,7 @@ fun ListsTab(
                     when (val appendState = lazyPagingItems.loadState.append) {
                         is LoadState.Loading ->
                             Box(modifier = Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator()
+                                AppLoadingIndicator()
                             }
 
                         is LoadState.Error ->

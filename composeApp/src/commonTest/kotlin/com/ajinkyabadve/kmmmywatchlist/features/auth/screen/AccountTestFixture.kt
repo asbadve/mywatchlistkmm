@@ -6,6 +6,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.notifications.FakeNotificationDe
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.NotificationJobSync
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.ReleaseReminderCoordinator
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.FakeReleaseReminderRepository
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeDynamicColorRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeNotificationSettingsRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeRegionRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeRestrictedModeRepository
@@ -21,6 +22,8 @@ import kotlinx.datetime.TimeZone
 class AccountTestFixture(
     restrictedModeEnabled: Boolean = false,
     trendingAutoScrollEnabled: Boolean = true,
+    dynamicColorEnabled: Boolean = false,
+    dynamicColorSupported: Boolean = true,
     episodeNotificationsEnabled: Boolean = false,
     releaseRemindersSupported: Boolean = true,
     backupSupported: Boolean = true,
@@ -33,6 +36,7 @@ class AccountTestFixture(
         )
     val restrictedMode = FakeRestrictedModeRepository(restrictedModeEnabled = restrictedModeEnabled)
     val trendingAutoScroll = FakeTrendingAutoScrollRepository(initialEnabled = trendingAutoScrollEnabled)
+    val dynamicColor = FakeDynamicColorRepository(initialEnabled = dynamicColorEnabled)
     val notificationSettings = FakeNotificationSettingsRepository(episodeNotificationsEnabled = episodeNotificationsEnabled)
     val reminders = FakeReleaseReminderRepository()
     val scheduler = FakeReminderScheduler()
@@ -49,6 +53,7 @@ class AccountTestFixture(
             regionRepository = regions,
             restrictedModeRepository = restrictedMode,
             trendingAutoScrollRepository = trendingAutoScroll,
+            dynamicColorRepository = dynamicColor,
             notificationSettingsRepository = notificationSettings,
             releaseReminderRepository = reminders,
             releaseReminderCoordinator =
@@ -70,6 +75,7 @@ class AccountTestFixture(
             releaseRemindersSupported = releaseRemindersSupported,
             backupSupported = backupSupported,
             debugBuild = debugBuild,
+            dynamicColorSupported = dynamicColorSupported,
             is24Hour = false,
         )
 }

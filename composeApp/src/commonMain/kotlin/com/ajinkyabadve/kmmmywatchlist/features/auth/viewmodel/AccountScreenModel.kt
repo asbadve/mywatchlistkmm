@@ -15,6 +15,8 @@ import com.ajinkyabadve.kmmmywatchlist.features.notifications.ReleaseReminderCoo
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.ReleaseReminderPoller
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.ReleaseReminderRepository
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.ReleaseReminderRepositoryImpl
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepository
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.NotificationSettingsRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.NotificationSettingsRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.RegionRepository
@@ -27,6 +29,7 @@ import com.ajinkyabadve.kmmmywatchlist.is24HourClock
 import com.ajinkyabadve.kmmmywatchlist.isDebugBuild
 import com.ajinkyabadve.kmmmywatchlist.isMobilePlatform
 import com.ajinkyabadve.kmmmywatchlist.supportsLocalBackup
+import com.ajinkyabadve.kmmmywatchlist.theme.isDynamicColorSupported
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
@@ -59,6 +62,7 @@ import org.jetbrains.compose.resources.getString
  *   rows are hidden, the preference isn't watched and a region change doesn't re-resolve dates.
  * @param backupSupported hides the backup row on the web target (item 15).
  * @param debugBuild shows the debug rows.
+ * @param dynamicColorSupported shows the wallpaper-colours switch (Android 12+ only).
  * @param pollReleaseReminders re-resolves every saved reminder's date for the current region and
  *   reschedules it - a function rather than a [ReleaseReminderPoller] so tests skip its network calls.
  */
@@ -66,6 +70,7 @@ class AccountScreenModel(
     private val regionRepository: RegionRepository = RegionRepositoryImpl(),
     private val restrictedModeRepository: RestrictedModeRepository = RestrictedModeRepositoryImpl(),
     private val trendingAutoScrollRepository: TrendingAutoScrollRepository = TrendingAutoScrollRepositoryImpl(),
+    private val dynamicColorRepository: DynamicColorRepository = DynamicColorRepositoryImpl(),
     private val notificationSettingsRepository: NotificationSettingsRepository = NotificationSettingsRepositoryImpl(),
     releaseReminderRepository: ReleaseReminderRepository = ReleaseReminderRepositoryImpl(),
     private val releaseReminderCoordinator: ReleaseReminderCoordinator = ReleaseReminderCoordinator(releaseReminderRepository),
@@ -82,12 +87,18 @@ class AccountScreenModel(
     private val releaseRemindersSupported: Boolean = isMobilePlatform(),
     backupSupported: Boolean = supportsLocalBackup(),
     debugBuild: Boolean = isDebugBuild(),
+    dynamicColorSupported: Boolean = isDynamicColorSupported(),
     private val is24Hour: Boolean = is24HourClock(),
 ) : ViewModel() {
     private val viewModelScope = CoroutineScope(Dispatchers.Main)
 
     private val visibility =
-        SettingsRowVisibility(releaseReminders = releaseRemindersSupported, backup = backupSupported, debug = debugBuild)
+        SettingsRowVisibility(
+            releaseReminders = releaseRemindersSupported,
+            backup = backupSupported,
+            debug = debugBuild,
+            dynamicColor = dynamicColorSupported,
+        )
     private val _uiState = MutableStateFlow(readSettings())
     val uiState: StateFlow<AccountUiState> = _uiState.asStateFlow()
 
@@ -134,6 +145,11 @@ class AccountScreenModel(
         _uiState.update { it.copy(trendingAutoScrollEnabled = enabled) }
     }
 
+    fun onDynamicColorChanged(enabled: Boolean) {
+        dynamicColorRepository.setDynamicColorEnabled(enabled)
+        _uiState.update { it.copy(dynamicColorEnabled = enabled) }
+    }
+
     /** Turning on asks [permissionRequester] first and stays off if permission is denied. */
     fun onEpisodeNotificationsChanged(
         enabled: Boolean,
@@ -177,6 +193,7 @@ class AccountScreenModel(
                 fallbackRegionCode = restored.fallbackRegionCode,
                 restrictedModeEnabled = restored.restrictedModeEnabled,
                 trendingAutoScrollEnabled = restored.trendingAutoScrollEnabled,
+                dynamicColorEnabled = restored.dynamicColorEnabled,
                 episodeNotificationsEnabled = restored.episodeNotificationsEnabled,
             )
         }
@@ -266,6 +283,7 @@ class AccountScreenModel(
             fallbackRegionCode = regionRepository.getFallbackRegion(),
             restrictedModeEnabled = restrictedModeRepository.isRestrictedModeEnabled(),
             trendingAutoScrollEnabled = trendingAutoScrollRepository.isTrendingAutoScrollEnabled(),
+            dynamicColorEnabled = dynamicColorRepository.isDynamicColorEnabled(),
             episodeNotificationsEnabled = notificationSettingsRepository.isEpisodeNotificationsEnabled(),
             visibility = visibility,
             is24Hour = is24Hour,

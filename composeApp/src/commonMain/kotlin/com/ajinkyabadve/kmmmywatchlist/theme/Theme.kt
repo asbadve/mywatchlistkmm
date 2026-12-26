@@ -1,8 +1,8 @@
 package com.ajinkyabadve.kmmmywatchlist.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MaterialExpressiveTheme
+import androidx.compose.material3.MotionScheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -13,8 +13,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ajinkyabadve.kmmmywatchlist.isReducedMotionEnabled
 
 private val LightColorScheme =
     lightColorScheme(
@@ -47,6 +47,13 @@ private val LightColorScheme =
         surfaceTint = md_theme_light_surfaceTint,
         outlineVariant = md_theme_light_outlineVariant,
         scrim = md_theme_light_scrim,
+        surfaceContainerLowest = md_theme_light_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_light_surfaceContainerLow,
+        surfaceContainer = md_theme_light_surfaceContainer,
+        surfaceContainerHigh = md_theme_light_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_light_surfaceContainerHighest,
+        surfaceDim = md_theme_light_surfaceDim,
+        surfaceBright = md_theme_light_surfaceBright,
     )
 
 private val DarkColorScheme =
@@ -80,16 +87,22 @@ private val DarkColorScheme =
         surfaceTint = md_theme_dark_surfaceTint,
         outlineVariant = md_theme_dark_outlineVariant,
         scrim = md_theme_dark_scrim,
+        surfaceContainerLowest = md_theme_dark_surfaceContainerLowest,
+        surfaceContainerLow = md_theme_dark_surfaceContainerLow,
+        surfaceContainer = md_theme_dark_surfaceContainer,
+        surfaceContainerHigh = md_theme_dark_surfaceContainerHigh,
+        surfaceContainerHighest = md_theme_dark_surfaceContainerHighest,
+        surfaceDim = md_theme_dark_surfaceDim,
+        surfaceBright = md_theme_dark_surfaceBright,
     )
 
-private val AppShapes =
-    Shapes(
-        extraSmall = RoundedCornerShape(2.dp),
-        small = RoundedCornerShape(4.dp),
-        medium = RoundedCornerShape(8.dp),
-        large = RoundedCornerShape(16.dp),
-        extraLarge = RoundedCornerShape(32.dp),
-    )
+/**
+ * Material's own corner scale (4/8/12/16/28dp, plus the Expressive `largeIncreased`,
+ * `extraLargeIncreased` and `extraExtraLarge` steps) rather than the tighter 2/4/8/16/32dp this app
+ * used before M3 Expressive: Expressive components are designed against these defaults, and a
+ * rounder scale is part of the look ("use a variety of shapes").
+ */
+private val AppShapes = Shapes()
 
 private val AppTypography =
     Typography(
@@ -114,21 +127,34 @@ private val AppTypography =
  */
 internal val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
+/**
+ * The app's Material 3 Expressive theme.
+ *
+ * - [MaterialExpressiveTheme], not `MaterialTheme`: it also switches Material components to their
+ *   Expressive defaults (shapes, sizes, the expressive spring motion).
+ * - Color: the platform's wallpaper-based scheme when [dynamicColor] is on and the platform has one
+ *   (Android 12+, see [platformDynamicColorScheme]); otherwise the app's own green schemes.
+ * - Motion: the expressive spring scheme, or the calmer standard one when the user has asked the
+ *   OS for reduced motion ([isReducedMotionEnabled]).
+ *
+ * @param dynamicColor use the platform's dynamic color scheme where available. Off by default -
+ *   the user turns it on with Settings' "Use wallpaper colours" switch (`DynamicColorRepository`),
+ *   which `App` passes in here.
+ */
 @Composable
 internal fun AppTheme(
     useDarkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val colorScheme =
-        if (!useDarkTheme) {
-            LightColorScheme
-        } else {
-            DarkColorScheme
-        }
+    val staticScheme = if (useDarkTheme) DarkColorScheme else LightColorScheme
+    val colorScheme = (if (dynamicColor) platformDynamicColorScheme(useDarkTheme) else null) ?: staticScheme
+    val motionScheme = if (isReducedMotionEnabled()) MotionScheme.standard() else MotionScheme.expressive()
 
     CompositionLocalProvider(LocalIsDarkTheme provides useDarkTheme) {
-        MaterialTheme(
+        MaterialExpressiveTheme(
             colorScheme = colorScheme,
+            motionScheme = motionScheme,
             typography = AppTypography,
             shapes = AppShapes,
             content = content,

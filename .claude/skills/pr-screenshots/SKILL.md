@@ -18,6 +18,11 @@ Two rules, and the second is the one that gets forgotten:
 
 ## Capturing the pair
 
+For the main screens, `maestro/screenshots.sh` captures both themes in one go (see
+`maestro/README.md`, "Screenshots in light and dark"). Run it on master, move the folder aside, then
+run it on the branch: same screens, same titles, same device. Extend `maestro/tours/theme-tour.yaml`
+when the change is on a screen it doesn't reach. For a one-off screen, by hand:
+
 Follow `.claude/skills/run-app/SKILL.md` for the platform mechanics (Android is the only one that
 can be UI-driven; note the `screencap` multi-display trap). What that skill does not cover:
 

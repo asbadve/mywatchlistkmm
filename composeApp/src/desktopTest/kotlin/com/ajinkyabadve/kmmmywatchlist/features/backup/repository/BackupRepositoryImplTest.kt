@@ -15,6 +15,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.notifications.model.ReminderKey
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.model.ReminderPreference
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.ReleaseReminderRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.person.repository.FavoritePersonRepositoryImpl
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.TrendingAutoScrollRepositoryImpl
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -181,6 +182,21 @@ class BackupRepositoryImplTest {
             newPhone.backup.restore(decoded.envelope)
 
             assertFalse(autoScrollRepo.isTrendingAutoScrollEnabledFlow.value)
+        }
+
+    @Test
+    fun testRestore_carriesDynamicColorAndUpdatesItsFlow() =
+        runTest {
+            val oldPhone = device()
+            DynamicColorRepositoryImpl(oldPhone.settings).setDynamicColorEnabled(true)
+
+            val newPhone = device()
+            val dynamicColorRepo = DynamicColorRepositoryImpl(newPhone.settings)
+            assertFalse(dynamicColorRepo.isDynamicColorEnabledFlow.value)
+
+            newPhone.backup.restore(newPhone.backup.decodeValid(oldPhone.backup.exportToJson()).envelope)
+
+            assertTrue(dynamicColorRepo.isDynamicColorEnabledFlow.value)
         }
 
     @Test

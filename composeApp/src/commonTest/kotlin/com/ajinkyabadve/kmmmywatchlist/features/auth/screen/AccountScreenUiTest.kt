@@ -3,6 +3,7 @@ package com.ajinkyabadve.kmmmywatchlist.features.auth.screen
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -177,6 +178,46 @@ class AccountScreenUiTest {
         }
 
     @Test
+    fun testTogglingDynamicColorOnPersists() =
+        runComposeUiTest {
+            val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
+            setContent {
+                AccountScreen(
+                    isDialogPresentation = false,
+                    onBackClicked = {},
+                    webAuthLauncher = fakeWebAuthLauncher,
+                    accountScreenModel = fixture.screenModel,
+                    screenModel = screenModel,
+                )
+            }
+
+            onNode(
+                isToggleable() and hasText(AccountScreenUiTestConstant.DYNAMIC_COLOR_LABEL),
+            ).performScrollTo().assertIsOff().performClick()
+
+            assertEquals(listOf(true), fixture.dynamicColor.setEnabledCalls)
+        }
+
+    /** iOS, desktop, the browser and Android below 12 have no wallpaper palette, so no switch. */
+    @Test
+    fun testDynamicColorRowIsHiddenWhereUnsupported() =
+        runComposeUiTest {
+            val unsupported = AccountTestFixture(dynamicColorSupported = false)
+            val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
+            setContent {
+                AccountScreen(
+                    isDialogPresentation = false,
+                    onBackClicked = {},
+                    webAuthLauncher = fakeWebAuthLauncher,
+                    accountScreenModel = unsupported.screenModel,
+                    screenModel = screenModel,
+                )
+            }
+
+            onNodeWithText(AccountScreenUiTestConstant.DYNAMIC_COLOR_LABEL).assertDoesNotExist()
+        }
+
+    @Test
     fun testTogglingEpisodeNotificationsOnRequestsPermissionAndPersists() =
         runComposeUiTest {
             val session =
@@ -196,7 +237,7 @@ class AccountScreenUiTest {
                 }
             }
 
-            onAllNodes(isToggleable())[2].performClick()
+            onNode(isToggleable() and hasText(AccountScreenUiTestConstant.EPISODE_NOTIFICATIONS_LABEL)).performScrollTo().performClick()
             waitForIdle()
 
             assertTrue(fixture.notificationSettings.setEpisodeNotificationsEnabledCalls.contains(true))
@@ -530,4 +571,9 @@ class AccountScreenUiTest {
         const val CLOSE_ACTION = "Close"
         const val TEST_REMINDER_SCHEDULED_PREFIX = "Test reminder scheduled for"
     }
+}
+
+private object AccountScreenUiTestConstant {
+    const val DYNAMIC_COLOR_LABEL = "Use wallpaper colours"
+    const val EPISODE_NOTIFICATIONS_LABEL = "Episode notifications"
 }

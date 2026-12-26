@@ -160,6 +160,7 @@ fun AccountScreen(
                     onFallbackRegionClicked = accountScreenModel::onFallbackRegionRowClicked,
                     onRestrictedModeChanged = accountScreenModel::onRestrictedModeChanged,
                     onTrendingAutoScrollChanged = accountScreenModel::onTrendingAutoScrollChanged,
+                    onDynamicColorChanged = accountScreenModel::onDynamicColorChanged,
                     onEpisodeNotificationsChanged = { enabled ->
                         accountScreenModel.onEpisodeNotificationsChanged(enabled, notificationPermissionRequester)
                     },

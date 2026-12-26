@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -21,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ajinkyabadve.kmmmywatchlist.core.file.BackupFileLauncher
+import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
 import com.ajinkyabadve.kmmmywatchlist.features.backup.viewmodel.BackupScreenModel
 import com.ajinkyabadve.kmmmywatchlist.features.backup.viewmodel.BackupUiState
 import kotlinx.coroutines.launch
@@ -133,7 +133,7 @@ fun BackupRestoreDialogs(
                 title = { Text(stringResource(Res.string.backup_dialog_title)) },
                 text = {
                     Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator()
+                        AppLoadingIndicator()
                     }
                 },
                 confirmButton = {},

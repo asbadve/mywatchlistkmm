@@ -32,6 +32,8 @@ import mywatchlist.composeapp.generated.resources.debug_show_pending_reminders_d
 import mywatchlist.composeapp.generated.resources.debug_show_pending_reminders_label
 import mywatchlist.composeapp.generated.resources.settings_backup_description
 import mywatchlist.composeapp.generated.resources.settings_backup_label
+import mywatchlist.composeapp.generated.resources.settings_dynamic_color_description
+import mywatchlist.composeapp.generated.resources.settings_dynamic_color_label
 import mywatchlist.composeapp.generated.resources.settings_episode_notifications_description
 import mywatchlist.composeapp.generated.resources.settings_episode_notifications_title
 import mywatchlist.composeapp.generated.resources.settings_fallback_region_description
@@ -66,6 +68,7 @@ internal fun SettingsList(
     onFallbackRegionClicked: () -> Unit,
     onRestrictedModeChanged: (Boolean) -> Unit,
     onTrendingAutoScrollChanged: (Boolean) -> Unit,
+    onDynamicColorChanged: (Boolean) -> Unit,
     onEpisodeNotificationsChanged: (Boolean) -> Unit,
     onReleaseRemindersChanged: (Boolean) -> Unit,
     onReminderTimeClicked: () -> Unit,
@@ -99,6 +102,14 @@ internal fun SettingsList(
             checked = uiState.trendingAutoScrollEnabled,
             onCheckedChange = onTrendingAutoScrollChanged,
         )
+        if (visibility.dynamicColor) {
+            SettingsSwitchRow(
+                label = stringResource(Res.string.settings_dynamic_color_label),
+                description = stringResource(Res.string.settings_dynamic_color_description),
+                checked = uiState.dynamicColorEnabled,
+                onCheckedChange = onDynamicColorChanged,
+            )
+        }
         SettingsSwitchRow(
             label = stringResource(Res.string.settings_episode_notifications_title),
             description = stringResource(Res.string.settings_episode_notifications_description),

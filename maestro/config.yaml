@@ -16,3 +16,4 @@ executionOrder:
     - 08-signed-in-tv-favorites-watchlist
     - 09-signed-in-lists
     - 10-signed-in-account
+    - 11-dynamic-color

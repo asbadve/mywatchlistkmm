@@ -1,5 +1,6 @@
 package com.ajinkyabadve.kmmmywatchlist.features.backup.repository
 
+import com.ajinkyabadve.kmmmywatchlist.core.constant.DynamicColorConstant
 import com.ajinkyabadve.kmmmywatchlist.core.constant.MediaTypeConstant
 import com.ajinkyabadve.kmmmywatchlist.core.constant.NotificationSettingsConstant
 import com.ajinkyabadve.kmmmywatchlist.core.constant.RegionConstant
@@ -30,6 +31,8 @@ import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.toMinut
 import com.ajinkyabadve.kmmmywatchlist.features.person.model.FavoritePersonRecord
 import com.ajinkyabadve.kmmmywatchlist.features.person.repository.FavoritePersonRepository
 import com.ajinkyabadve.kmmmywatchlist.features.person.repository.FavoritePersonRepositoryImpl
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepository
+import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.DynamicColorRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.TrendingAutoScrollRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.TrendingAutoScrollRepositoryImpl
 import com.russhwolf.settings.Settings
@@ -101,6 +104,7 @@ class BackupRepositoryImpl(
     private val releaseReminderRepository: ReleaseReminderRepository = ReleaseReminderRepositoryImpl(),
     private val settings: Settings = createSettings(),
     private val trendingAutoScrollRepository: TrendingAutoScrollRepository = TrendingAutoScrollRepositoryImpl(settings),
+    private val dynamicColorRepository: DynamicColorRepository = DynamicColorRepositoryImpl(settings),
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) : BackupRepository {
     @OptIn(ExperimentalSerializationApi::class)
@@ -190,6 +194,7 @@ class BackupRepositoryImpl(
             fallbackRegion = stringIfSet(RegionConstant.KEY_FALLBACK_REGION),
             restrictedMode = booleanIfSet(RestrictedModeConstant.KEY_RESTRICTED_MODE_ENABLED),
             trendingAutoScroll = booleanIfSet(TrendingAutoScrollConstant.KEY_TRENDING_AUTO_SCROLL_ENABLED),
+            dynamicColor = booleanIfSet(DynamicColorConstant.KEY_DYNAMIC_COLOR_ENABLED),
             episodeNotifications = booleanIfSet(NotificationSettingsConstant.KEY_EPISODE_NOTIFICATIONS_ENABLED),
             episodeAlertPromptSeen = booleanIfSet(NotificationSettingsConstant.KEY_EPISODE_ALERT_OPT_IN_PROMPT_SEEN),
             discoverMovieFilters = filtersIfSet(DiscoverFilterConstant.KEY_MOVIE_FILTERS),
@@ -212,6 +217,10 @@ class BackupRepositoryImpl(
         }
         backup.trendingAutoScroll?.let {
             trendingAutoScrollRepository.setTrendingAutoScrollEnabled(it)
+            applied++
+        }
+        backup.dynamicColor?.let {
+            dynamicColorRepository.setDynamicColorEnabled(it)
             applied++
         }
         backup.episodeNotifications?.let {
@@ -280,6 +289,7 @@ private fun BackupEnvelope.summary(): BackupSummary {
             settings.fallbackRegion,
             settings.restrictedMode,
             settings.trendingAutoScroll,
+            settings.dynamicColor,
             settings.episodeNotifications,
             settings.episodeAlertPromptSeen,
             settings.discoverMovieFilters,
