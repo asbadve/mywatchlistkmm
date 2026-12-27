@@ -2,7 +2,7 @@
 # Index 1: index 0 is the search field itself, which also contains the query text.
 appId: ${APP_ID}
 ---
-- tapOn: "Search for Movies & Tv shows"
+- tapOn: "Search movies & TV"
 - extendedWaitUntil:
     visible: "Search movies, TV shows, people"
     timeout: 10000

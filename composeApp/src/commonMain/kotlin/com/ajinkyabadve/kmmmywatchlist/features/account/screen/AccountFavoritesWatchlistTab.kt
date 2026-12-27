@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
-import com.ajinkyabadve.kmmmywatchlist.design.movie.scrollableChips
+import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.TrackedMediaRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.TrackedMediaRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.account.viewmodel.AccountMediaListScreenModel
@@ -85,10 +85,10 @@ fun AccountFavoritesWatchlistTab(
 
     Column(modifier = modifier.fillMaxSize()) {
         Column(modifier = Modifier.padding(vertical = 8.dp)) {
-            scrollableChips(
-                selectedChip = selectedChip,
-                chipItemList = chipLabels,
-                onClick = { selectedChip = it },
+            ConnectedChoiceGroup(
+                selectedIndex = selectedChip,
+                options = chipLabels,
+                onSelect = { selectedChip = it },
             )
         }
         if (pendingSync.waitingCount > 0) {

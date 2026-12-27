@@ -85,6 +85,35 @@ class PersonDetailScreenUiTest {
             onAllNodesWithText("Fake Person")[0].assertExists()
         }
 
+    /**
+     * The profile photo (cropped to Material's Cookie9Sided shape) is drawn and named after the
+     * person - the shape is a clip, so the image node and its label must survive it.
+     */
+    @Test
+    fun testPersonDetailScreen_profilePhotoIsShownAndNamedAfterThePerson() =
+        runComposeUiTest {
+            val fakeRepository =
+                FakePersonRepository().apply {
+                    getPersonDetailsResult = Result.success(successfulPersonDetail())
+                }
+            val viewModel = PersonDetailScreenModel(personId = 1, personRepository = fakeRepository)
+
+            setContent {
+                Box(modifier = Modifier.size(PHONE_WIDTH, PHONE_HEIGHT)) {
+                    PersonDetailScreen(
+                        personId = 1,
+                        windowSize = WindowSize.COMPACT,
+                        onBackClicked = {},
+                        onMovieClicked = {},
+                        onTvShowClicked = {},
+                        viewModel = viewModel,
+                    )
+                }
+            }
+
+            onNodeWithContentDescription(PERSON_NAME).assertExists()
+        }
+
     @Test
     fun testPersonDetailScreen_biographyReadMore_expandsAndCollapses() =
         runComposeUiTest {
@@ -339,6 +368,8 @@ class PersonDetailScreenUiTest {
         }
 
     private companion object {
+        const val PERSON_NAME = "Fake Person"
+
         // CompactPersonDetailContent's LazyColumn item order: header, links, biography, known
         // for, photos, filmography - the last of which isn't composed within the default test
         // viewport, so it must be scrolled into view before its contents can be interacted with.

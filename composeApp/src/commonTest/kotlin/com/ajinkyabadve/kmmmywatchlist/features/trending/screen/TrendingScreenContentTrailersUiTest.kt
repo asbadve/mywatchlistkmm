@@ -6,6 +6,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -160,6 +162,28 @@ class TrendingScreenContentTrailersUiTest {
             assertNull(selectedTvId)
         }
 
+    /** The trailer sources are one connected choice group: tapping a source selects it alone. */
+    @Test
+    fun testTappingATrailerSource_selectsOnlyThatSource() =
+        runComposeUiTest {
+            setContent {
+                TrendingScreenContent(
+                    screenLoadingState = false,
+                    sections = emptyList(),
+                    onChipSelected = { _, _ -> },
+                    onMovieSelected = {},
+                    trailersViewModel = viewModelWithTrailer(),
+                    showTrailers = true,
+                )
+            }
+
+            onNodeWithText(IN_THEATERS_LABEL).assertIsOn()
+            onNodeWithText(UPCOMING_LABEL).performClick()
+
+            onNodeWithText(UPCOMING_LABEL).assertIsOn()
+            onNodeWithText(IN_THEATERS_LABEL).assertIsOff()
+        }
+
     // Checks the newest card is on screen after a chip switch. It does NOT reproduce the rail drift
     // fixed in LatestTrailersSection (scroll anchored to an old item as cards are inserted in front):
     // that showed on an Android emulator but not in the desktop test harness, and was verified on
@@ -238,6 +262,8 @@ class TrendingScreenContentTrailersUiTest {
         }
 
     private companion object {
+        const val IN_THEATERS_LABEL = "In Theaters"
+        const val UPCOMING_LABEL = "Upcoming"
         const val MOVIE_ID = 9L
         const val MOVIE_TITLE = "Movie"
         const val OLDER_ID = 21L

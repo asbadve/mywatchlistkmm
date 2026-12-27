@@ -3,7 +3,6 @@ package com.ajinkyabadve.kmmmywatchlist.features.trending.screen
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,12 +20,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.asString
+import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.Trailer
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.TrailerSource
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.youtubeUrl
@@ -109,22 +107,13 @@ fun LatestTrailersSection(
                 style = MaterialTheme.typography.titleMedium,
             )
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp),
-        ) {
-            TrailerSource.entries.forEach { source ->
-                FilterChip(
-                    selected = selectedSource == source,
-                    onClick = { viewModel.onTrailerSourceSelected(source) },
-                    label = { Text(stringResource(source.labelRes())) },
-                )
-            }
-        }
+        ConnectedChoiceGroup(
+            selectedIndex = TrailerSource.entries.indexOf(selectedSource),
+            options = TrailerSource.entries.map { stringResource(it.labelRes()) },
+            onSelect = { index -> viewModel.onTrailerSourceSelected(TrailerSource.entries[index]) },
+            modifier = Modifier.fillMaxWidth(),
+            contentPadding = PaddingValues(horizontal = 24.dp),
+        )
 
         val currentError = error
         val loading = isScreenLoading || isLoading

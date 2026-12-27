@@ -41,7 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajinkyabadve.kmmmywatchlist.core.constant.FeatureFlags
 import com.ajinkyabadve.kmmmywatchlist.core.constant.MediaTypeConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.carousel.AutoScrollCarouselEffect
-import com.ajinkyabadve.kmmmywatchlist.design.movie.scrollableChips
+import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.mediaMovieRow
 import com.ajinkyabadve.kmmmywatchlist.features.person.screen.mediaPersonRow
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.TrendingSectionState
@@ -240,10 +240,10 @@ private fun MediaChips(
             style = MaterialTheme.typography.titleMedium,
         )
 
-        scrollableChips(
-            selectedChip = section.selectedChipIndex,
-            chipItemList = section.chipList,
-            onClick = { selectedIndex ->
+        ConnectedChoiceGroup(
+            selectedIndex = section.selectedChipIndex,
+            options = section.chipList,
+            onSelect = { selectedIndex ->
                 onChipSelected(selectedIndex, section.mediaType)
             },
         )

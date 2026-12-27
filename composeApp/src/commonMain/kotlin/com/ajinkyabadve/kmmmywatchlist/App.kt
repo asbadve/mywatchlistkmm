@@ -12,23 +12,25 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material3.AppBarWithSearch
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SearchBarDefaults
+import androidx.compose.material3.SearchBarScrollBehavior
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults
-import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.material3.WideNavigationRail
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
@@ -37,6 +39,7 @@ import androidx.compose.material3.adaptive.navigation3.ListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigation3.rememberListDetailSceneStrategy
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
+import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.material3.windowsizeclass.WindowSizeClass
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -335,10 +338,10 @@ private fun MainAppScaffoldContent(
     // fling/settling animation for free. NavigationBar has no scrollBehavior parameter of its own
     // (and NavigationSuiteScaffoldState does not exist in Compose Multiplatform yet), so the nav
     // bar is the one that still needs a hand-rolled connection.
-    val topBarScrollBehavior = TopAppBarDefaults.enterAlwaysScrollBehavior()
+    val topBarScrollBehavior = SearchBarDefaults.enterAlwaysSearchBarScrollBehavior()
     val bottomBarState = rememberCollapsibleBarState()
     LaunchedEffect(currentKey) {
-        topBarScrollBehavior.state.heightOffset = 0f
+        topBarScrollBehavior.scrollState.scrollOffset = 0f
         bottomBarState.reset()
     }
 
@@ -346,7 +349,6 @@ private fun MainAppScaffoldContent(
         if (showTopBar) {
             {
                 AppTopBar(
-                    windowSize = windowSize,
                     session = session,
                     onSearchClicked = { topLevelBackStack.add(SearchKey) },
                     onAccountClicked = {
@@ -367,7 +369,7 @@ private fun MainAppScaffoldContent(
 
     Scaffold(
         // Order matters: the nav bar's connection is outermost so it sees the whole delta, while
-        // enterAlwaysScrollBehavior consumes what it uses to move the search bar.
+        // the search bar's enterAlways behaviour consumes what it uses to move the bar.
         modifier =
             Modifier
                 .nestedScroll(bottomBarState.nestedScrollConnection)
@@ -663,47 +665,46 @@ private fun MainAppScaffoldContent(
     }
 }
 
+/**
+ * The home screens' top bar: Material 3 Expressive's [AppBarWithSearch], with [SearchBox] as its
+ * field - a tap opens the Search screen - and the account avatar as its action. The bar sizes and
+ * centres the field (Material's 360-720dp search bar width), so wide windows no longer need a
+ * hand-picked width fraction.
+ *
+ * The status bar inset is applied outside the bar, not through its `windowInsets`: the bar's
+ * scroll behaviour collapses everything inside its own modifier chain, inset included, so
+ * scrolling down slid the screen's content up under the status bar - over the clock, and on iOS
+ * into the strip where taps go to the system instead of the app. Kept outside, the inset stays
+ * reserved while the bar itself scrolls away, as the old `TopAppBar` did.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppTopBar(
-    windowSize: WindowSize,
     session: UserSession?,
     onSearchClicked: () -> Unit,
     onAccountClicked: () -> Unit,
-    scrollBehavior: TopAppBarScrollBehavior? = null,
+    scrollBehavior: SearchBarScrollBehavior? = null,
 ) {
-    TopAppBar(
-        scrollBehavior = scrollBehavior,
-        colors =
-            TopAppBarDefaults.topAppBarColors(
-                containerColor = Color.Transparent,
-                scrolledContainerColor = Color.Transparent,
-            ),
-        title = {
-            // SearchBox already reserves its own end padding (for the pill's rounded edge), and
-            // the avatar action next to it adds more breathing room on its own - an extra end
-            // padding here on top of both left a visibly oversized gap before the avatar.
-            Box(
-                modifier = Modifier.fillMaxWidth(),
-                contentAlignment = Alignment.Center,
-            ) {
-                SearchBox(
-                    modifier =
-                        Modifier.fillMaxWidth(
-                            if (windowSize.isCompact()) {
-                                NavigationConstants.SEARCH_BOX_COMPACT_WIDTH_FRACTION
-                            } else {
-                                NavigationConstants.SEARCH_BOX_WIDE_WIDTH_FRACTION
-                            },
-                        ),
-                    hint = stringResource(Res.string.search_hint),
-                    onClick = onSearchClicked,
-                )
-            }
+    val barInsets = SearchBarDefaults.windowInsets
+    AppBarWithSearch(
+        state = rememberSearchBarState(),
+        modifier = Modifier.windowInsetsPadding(barInsets.only(WindowInsetsSides.Top)),
+        windowInsets = barInsets.only(WindowInsetsSides.Horizontal),
+        inputField = {
+            SearchBox(
+                hint = stringResource(Res.string.search_hint),
+                onClick = onSearchClicked,
+            )
         },
         actions = {
             AccountAvatarButton(session = session, onClick = onAccountClicked)
         },
+        colors =
+            SearchBarDefaults.appBarWithSearchColors(
+                appBarContainerColor = Color.Transparent,
+                scrolledAppBarContainerColor = Color.Transparent,
+            ),
+        scrollBehavior = scrollBehavior,
     )
 }
 

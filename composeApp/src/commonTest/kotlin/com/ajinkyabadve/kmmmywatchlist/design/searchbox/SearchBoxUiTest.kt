@@ -54,9 +54,9 @@ class SearchBoxUiTest {
         }
 
     private companion object {
-        const val HINT = "Search for Movies & Tv shows"
+        const val HINT = "Search movies & TV"
 
-        /** Centre of the 48dp icon slot pinned to the pill's start edge. */
-        const val ICON_CENTER_FROM_START = 24
+        /** Centre of the search icon: 16dp start padding plus half its 24dp size. */
+        const val ICON_CENTER_FROM_START = 28
     }
 }

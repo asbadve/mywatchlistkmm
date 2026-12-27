@@ -4,7 +4,7 @@ Search opens from the search box - including a tap on its magnifier icon - shows
 query, opens one, and back returns to the results. Starts from a fresh launch on the Trending tab.
 </description>
 <actions>
-<action>Tap the magnifier icon at the left end of the "Search for Movies &amp; Tv shows" box</action>
+<action>Tap the magnifier icon at the left end of the "Search movies &amp; TV" box</action>
 <action>Verify that the search screen is shown with a "Search movies, TV shows, people" text field</action>
 <action>Tap the "Search movies, TV shows, people" text field</action>
 <action>Type "Inception" into the search field</action>
