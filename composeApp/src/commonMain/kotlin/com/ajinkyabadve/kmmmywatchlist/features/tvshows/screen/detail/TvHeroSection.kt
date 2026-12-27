@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,6 +42,7 @@ import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroProviderChip
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.ResolvedRegionLabel
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroScrimBrush
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.minAspectRatio
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.rememberHeroContentMeasurement
 import com.ajinkyabadve.kmmmywatchlist.core.ui.longPressToCopy
 import com.ajinkyabadve.kmmmywatchlist.core.usecase.FindYoutubeTrailerUseCase
@@ -111,17 +110,18 @@ internal fun TvHeroSection(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(HeroConstant.HERO_ASPECT_RATIO)
+                // A minimum, not a fixed ratio: the hero grows when its content is taller (issue #36).
+                .minAspectRatio(HeroConstant.HERO_ASPECT_RATIO)
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .onSizeChanged { measurement.onHeroSized(it.height) },
     ) {
         Image(
             painter = rememberAsyncImagePainter(model = backdropUrl, filterQuality = FilterQuality.Medium),
             contentDescription = null,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.matchParentSize(),
             contentScale = ContentScale.Crop,
         )
-        Box(modifier = Modifier.fillMaxSize().background(heroScrimBrush(measurement.stops)))
+        Box(modifier = Modifier.matchParentSize().background(heroScrimBrush(measurement.stops)))
 
         Column(
             modifier =

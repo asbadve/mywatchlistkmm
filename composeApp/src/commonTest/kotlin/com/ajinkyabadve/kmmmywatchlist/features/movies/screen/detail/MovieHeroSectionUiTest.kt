@@ -1,5 +1,12 @@
 package com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -8,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.ajinkyabadve.kmmmywatchlist.core.constant.RegionConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestSurface
@@ -301,7 +309,45 @@ class MovieHeroSectionUiTest {
             onNodeWithContentDescription(HeroTestConstant.PLAY_TRAILER).assertIsDisplayed()
         }
 
+    /**
+     * Regression test for GitHub issue #36: setting a release reminder adds a caption to the
+     * actions, and on a hero with a two-line title and a streaming row the like/watchlist/list
+     * buttons below it vanished. The hero had a fixed aspect ratio, so content taller than the
+     * box left the last item with no room. The ratio is now a minimum and the hero grows.
+     */
+    @Test
+    fun testActionsStayVisibleWhenTheHeroContentIsTallerThanItsAspectRatio() =
+        runComposeUiTest {
+            setContent {
+                Box(modifier = Modifier.width(NARROW_PANE_WIDTH)) {
+                    MovieHeroSection(
+                        detail =
+                            movie(
+                                title = LONG_TITLE,
+                                watchProviders = usProviders(HeroTestConstant.PROVIDER_NETFLIX),
+                                videos = trailer(),
+                            ),
+                        regionCode = RegionConstant.US,
+                        fallbackRegionCode = RegionConstant.US,
+                    ) {
+                        // Stands in for the reminder (button + caption) and the action buttons.
+                        Column {
+                            Spacer(modifier = Modifier.height(TALL_ACTIONS_HEIGHT))
+                            Text(ACTIONS_MARKER)
+                        }
+                    }
+                }
+            }
+
+            onNodeWithText(ACTIONS_MARKER).assertIsDisplayed()
+        }
+
     private companion object {
+        val NARROW_PANE_WIDTH = 280.dp
+        val TALL_ACTIONS_HEIGHT = 160.dp
+        const val LONG_TITLE = "A Very Long Film Title That Wraps Onto Two Lines"
+        const val ACTIONS_MARKER = "Like, watchlist and list buttons"
+
         /** Asserted on where the title itself is not what the case is about. */
         const val DEFAULT_TITLE = "A Film"
     }
