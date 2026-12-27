@@ -1,5 +1,12 @@
 package com.ajinkyabadve.kmmmywatchlist.features.tvshows.screen.detail
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Text
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -8,6 +15,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import com.ajinkyabadve.kmmmywatchlist.core.constant.RegionConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestSurface
@@ -298,4 +306,38 @@ class TvHeroSectionUiTest {
             onNodeWithText(HeroTestConstant.PROVIDER_NETFLIX).assertIsDisplayed()
             onNodeWithText(HeroTestConstant.WATCH_ON_NETFLIX).assertIsDisplayed()
         }
+
+    /** Same as the movie hero's issue #36 regression test: the ratio is a minimum, the hero grows. */
+    @Test
+    fun testActionsStayVisibleWhenTheHeroContentIsTallerThanItsAspectRatio() =
+        runComposeUiTest {
+            setContent {
+                Box(modifier = Modifier.width(NARROW_PANE_WIDTH)) {
+                    TvHeroSection(
+                        detail =
+                            show(
+                                title = LONG_TITLE,
+                                watchProviders = usProviders(HeroTestConstant.PROVIDER_NETFLIX),
+                                videos = trailer(),
+                            ),
+                        regionCode = RegionConstant.US,
+                        fallbackRegionCode = RegionConstant.US,
+                    ) {
+                        Column {
+                            Spacer(modifier = Modifier.height(TALL_ACTIONS_HEIGHT))
+                            Text(ACTIONS_MARKER)
+                        }
+                    }
+                }
+            }
+
+            onNodeWithText(ACTIONS_MARKER).assertIsDisplayed()
+        }
+
+    private companion object {
+        val NARROW_PANE_WIDTH = 280.dp
+        val TALL_ACTIONS_HEIGHT = 160.dp
+        const val LONG_TITLE = "A Very Long Series Title That Wraps Onto Two Lines"
+        const val ACTIONS_MARKER = "Like and watchlist buttons"
+    }
 }
