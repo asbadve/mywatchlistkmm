@@ -1,9 +1,14 @@
 package com.ajinkyabadve.kmmmywatchlist.network.client
 
+import com.ajinkyabadve.kmmmywatchlist.features.person.model.PersonDetail
+import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.Translation
 import com.ajinkyabadve.kmmmywatchlist.network.exception.HttpExceptions
+import io.ktor.client.call.body
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.request.get
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -57,4 +62,56 @@ class TmdbClientTest {
             // 1 initial attempt + 3 retries.
             assertEquals(4, attempts)
         }
+
+    /**
+     * Regression test: TMDB returned Jack Black's Japanese translation with `"biography": null`.
+     * The model's biography is a non-null String, so the whole person response failed to parse and
+     * his page showed only an error. A null in a defaulted field must take the default instead.
+     */
+    @Test
+    fun testNullTranslationBiographyFallsBackToEmptyInsteadOfFailingThePerson() =
+        runTest {
+            val person: PersonDetail = jsonClient(PERSON_WITH_NULL_BIOGRAPHY).client.get(MOCK_URL).body()
+
+            assertEquals(PERSON_NAME, person.name)
+            val translation =
+                person.translations
+                    ?.translations
+                    ?.single()
+                    ?.data
+            assertEquals(TRANSLATED_NAME, translation?.name)
+            assertEquals("", translation?.biography)
+        }
+
+    /** The same coercion covers movie and TV translations, which share the null-field risk. */
+    @Test
+    fun testNullTranslationOverviewFallsBackToEmpty() =
+        runTest {
+            val translation: Translation = jsonClient(TRANSLATION_WITH_NULL_OVERVIEW).client.get(MOCK_URL).body()
+
+            assertEquals(TRANSLATED_NAME, translation.data.name)
+            assertEquals("", translation.data.overview)
+        }
+
+    private fun jsonClient(body: String) =
+        TmdbClient(
+            MockEngine {
+                respond(
+                    content = body,
+                    status = HttpStatusCode.OK,
+                    headers = headersOf(HttpHeaders.ContentType, ContentType.Application.Json.toString()),
+                )
+            },
+        )
+
+    private companion object {
+        const val MOCK_URL = "https://mock.test/x"
+        const val PERSON_NAME = "Jack Black"
+        const val TRANSLATED_NAME = "ジャック・ブラック"
+        const val PERSON_WITH_NULL_BIOGRAPHY =
+            """{"id":70851,"name":"$PERSON_NAME","translations":{"translations":[""" +
+                """{"iso_3166_1":"JP","iso_639_1":"ja","data":{"biography":null,"name":"$TRANSLATED_NAME"}}]}}"""
+        const val TRANSLATION_WITH_NULL_OVERVIEW =
+            """{"iso_3166_1":"JP","iso_639_1":"ja","data":{"name":"$TRANSLATED_NAME","overview":null}}"""
+    }
 }
