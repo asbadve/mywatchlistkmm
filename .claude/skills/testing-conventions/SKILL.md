@@ -18,8 +18,15 @@ From 2026-07-27 onward, any new feature implementation must add:
    `maestro/NN-<feature>.yaml`, or new steps in the existing flow that covers that screen. It is
    committed with the feature, listed in `maestro/README.md`'s table, run on Android and iOS
    through `maestro/run.sh`, and must pass on both before the feature is done. Follow the README's
-   "Adding a flow" rules. Pure refactors, library bumps and non-visual fixes don't need one - but
-   run the existing flows.
+   "Adding a flow" rules. Pure refactors and library bumps don't need one - but run the existing
+   flows.
+4. **A Maestro flow for every defect fix** (from 2026-12-27): any bug that shows on a device -
+   a GitHub issue, a `KNOWN_BUGS.md`/`IMMEDIATE_DEFECTS.md` entry, or one found while working -
+   gets a flow that walks the steps that triggered it and asserts the symptom is gone (or new steps
+   in the flow already covering that screen). Same rules as item 3: committed with the fix, run on
+   Android and iOS. Where Maestro can't produce the input (mouse, hardware keyboard), add a script
+   under `maestro/` that drives it through `adb` instead, and say in its header and the README what
+   it can't check.
 
 This is the same tier as ktlint-clean and the exception/magic-string rules in
 [[code-conventions]] - not optional, not something to ask about per-feature.
