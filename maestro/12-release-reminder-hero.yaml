@@ -1,0 +1,46 @@
+# GitHub issue #36: after "Remind me" on an unreleased title, the detail hero lost its Favorite /
+# Watchlist / Add to list buttons - the reminder's caption made the hero's content taller than its
+# fixed aspect ratio, which clipped the last row. Sets a reminder, checks the caption and all three
+# buttons are on screen, then removes the reminder again.
+# Needs a title that is still unreleased: TITLE is due in 2028 (as of 2026-12). Swap in
+# another far-off title once it comes out ("Remind me" only shows before the release date).
+# Signed in (Favorite and Watchlist need an account); Android and iOS (reminders are mobile only).
+appId: ${APP_ID}
+env:
+  TITLE: "The Batman: Part II"
+tags:
+  - signed-in
+---
+- runFlow: subflows/launch-fresh.yaml
+- runFlow:
+    file: subflows/open-search-result.yaml
+    env:
+      QUERY: ${TITLE}
+- extendedWaitUntil:
+    visible: "Favorite"
+    timeout: 15000
+# Start from no reminder: a failed earlier run can leave one set.
+- runFlow:
+    when:
+      visible: "Reminder set"
+    commands:
+      - tapOn: "Reminder set"
+- tapOn: "Remind me"
+# The OS notification permission dialog, if this install hasn't answered it yet.
+- runFlow:
+    when:
+      visible: "Allow"
+    commands:
+      - tapOn: "Allow"
+- extendedWaitUntil:
+    visible: "Reminder set"
+    timeout: 10000
+- assertVisible: "We'll remind you at .*"
+- assertVisible: "Favorite"
+- assertVisible: "Watchlist"
+- assertVisible: "Add to list"
+# Undo.
+- tapOn: "Reminder set"
+- extendedWaitUntil:
+    visible: "Remind me"
+    timeout: 10000

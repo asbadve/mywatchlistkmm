@@ -16,9 +16,10 @@ an element is missing. Use these by default; run the XML journeys only when aske
 | `09-signed-in-lists.yaml` | - | Signed in: create "Maestro test list", add "Inception" from its detail screen, remove it, delete the list |
 | `10-signed-in-account.yaml` | - | Signed in: avatar shows the username, Account dialog shows "Log out" (not tapped) |
 | `11-dynamic-color.yaml` | - | Signed in or out. Android 12+: "Use wallpaper colours" is off by default, toggles on and back off. iOS: the row is absent |
+| `12-release-reminder-hero.yaml` | - | Signed in. GitHub #36: "Remind me" on an unreleased title ("The Batman: Part II", due 2028), then the caption and Favorite / Watchlist / Add to list are all on screen; removes the reminder |
 
 03 is tagged `signed-out` (it taps the "Account" label, which becomes the username once signed
-in); 07-10 are tagged `signed-in`. 07-10 write to the real TMDB
+in); 07-10 and 12 are tagged `signed-in`. 07-10 write to the real TMDB
 account and undo their own changes - use a test account in which "Inception" and "Breaking Bad"
 are in neither Favorites nor Watchlist and there is no list named "Maestro test list". A failed
 run can leave something behind; check those three before re-running.
