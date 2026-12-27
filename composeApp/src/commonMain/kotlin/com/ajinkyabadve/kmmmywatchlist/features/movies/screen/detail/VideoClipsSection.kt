@@ -32,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.VideoResult
 import com.ajinkyabadve.kmmmywatchlist.openUrl
 import mywatchlist.composeapp.generated.resources.Res
@@ -59,6 +60,7 @@ fun VideoClipsSection(videos: List<VideoResult>) {
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 items(clips.take(5)) { video ->
                     Card(

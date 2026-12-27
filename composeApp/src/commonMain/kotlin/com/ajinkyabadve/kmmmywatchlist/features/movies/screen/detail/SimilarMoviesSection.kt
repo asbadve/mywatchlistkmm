@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.Movie
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.mediaMovieRow
 import mywatchlist.composeapp.generated.resources.Res
@@ -44,6 +45,7 @@ fun SimilarMoviesSection(
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 items(similarMovies.take(10)) { movie ->
                     val density = androidx.compose.ui.platform.LocalDensity.current.density

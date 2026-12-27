@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.CastMember
 import mywatchlist.composeapp.generated.resources.Res
 import mywatchlist.composeapp.generated.resources.baseline_person_24
@@ -64,6 +65,7 @@ fun CastSection(
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 items(castList.take(15)) { member ->
                     CastMemberItem(member = member, onClick = { onPersonClicked(member.id.toLong()) })

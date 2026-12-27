@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.AssistChip
@@ -28,6 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.formatFullReleaseDate
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.TvDetail
 import com.ajinkyabadve.kmmmywatchlist.openUrl
@@ -85,9 +87,11 @@ fun TvMetaSection(detail: TvDetail) {
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+                val genresRowState = rememberLazyListState()
                 LazyRow(
+                    state = genresRowState,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().mouseHorizontalScroll(genresRowState),
                 ) {
                     items(genreList) { genre ->
                         AssistChip(
@@ -115,9 +119,11 @@ fun TvMetaSection(detail: TvDetail) {
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+                val keywordsRowState = rememberLazyListState()
                 LazyRow(
+                    state = keywordsRowState,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().mouseHorizontalScroll(keywordsRowState),
                 ) {
                     items(keywordList.take(10)) { keyword ->
                         SuggestionChip(

@@ -30,8 +30,9 @@ been answered once on that install - call it after any step that can trigger it.
 
 ## Adding a flow
 
-Every user-visible feature adds a flow here, or extends the one that already covers its screen
-(see `.claude/skills/testing-conventions/SKILL.md`). Flows are kept in the repo, never only in a
+Every user-visible feature adds a flow here, or extends the one that already covers its screen,
+and so does every defect fix - a flow that repeats the steps that triggered the bug and asserts
+it is gone (see `.claude/skills/testing-conventions/SKILL.md`, items 3 and 4). Flows are kept in the repo, never only in a
 scratch folder.
 - Name it `NN-<feature>.yaml` with the next free number, add it to `config.yaml`'s `flowsOrder`
   and to the table above.
@@ -62,6 +63,22 @@ maestro/run.sh --device emulator-5556 maestro/01-tab-navigation.yaml   # one flo
 
 # iOS: build and install on a booted simulator first (run-app skill, "iOS Simulator")
 maestro/run.sh --device <simulator UDID> --exclude-tags signed-in maestro/
+```
+
+## Mouse input (adb, Android only)
+
+Maestro has no mouse commands, so `mouse-drag-rows.sh` checks GitHub issue #33 (a mouse couldn't
+scroll horizontal rows) with a real mouse drag sent through `adb shell input mouse`. It uses
+Maestro only to reach each screen (`mouse/*.yaml`) and to read where things are:
+- Inception's cast row moves when dragged, and the drag doesn't open the person's page.
+- Trending's Latest Trailers choice buttons move when dragged (skipped when they all fit).
+
+It can't check Shift + wheel (adb can't hold Shift during a wheel turn) or run on iOS (simulators
+take no mouse input); `MouseHorizontalScrollUiTest` and `MousePageFlipUiTest` cover those. Not part
+of `maestro test maestro/`: run it on its own, signed in or out.
+
+```bash
+maestro/mouse-drag-rows.sh --device emulator-5554
 ```
 
 ## Screenshots in light and dark

@@ -1,0 +1,8 @@
+# Used by maestro/mouse-drag-rows.sh: the Trending tab with the Latest Trailers choice buttons.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- extendedWaitUntil:
+    visible: "In Theaters"
+    timeout: 20000
+- waitForAnimationToEnd
