@@ -41,6 +41,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.ajinkyabadve.kmmmywatchlist.core.constant.FeatureFlags
 import com.ajinkyabadve.kmmmywatchlist.core.constant.MediaTypeConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.carousel.AutoScrollCarouselEffect
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.mediaMovieRow
 import com.ajinkyabadve.kmmmywatchlist.features.person.screen.mediaPersonRow
@@ -268,7 +269,7 @@ private fun TrendingMediaCarousel(
     )
     HorizontalMultiBrowseCarousel(
         state = state,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().mouseHorizontalScroll(state),
         preferredItemWidth = 200.dp,
         flingBehavior = CarouselDefaults.multiBrowseFlingBehavior(state = state),
         itemSpacing = 8.dp,

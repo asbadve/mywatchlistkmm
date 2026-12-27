@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.ResolvedRegionLabel
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.MovieDetail
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.WatchProvider
 import com.ajinkyabadve.kmmmywatchlist.openUrl
@@ -197,9 +199,11 @@ fun MovieMetaSection(
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+                val genresRowState = rememberLazyListState()
                 LazyRow(
+                    state = genresRowState,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().mouseHorizontalScroll(genresRowState),
                 ) {
                     items(genreList) { genre ->
                         AssistChip(
@@ -227,9 +231,11 @@ fun MovieMetaSection(
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                 )
                 Spacer(modifier = Modifier.height(4.dp))
+                val keywordsRowState = rememberLazyListState()
                 LazyRow(
+                    state = keywordsRowState,
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().mouseHorizontalScroll(keywordsRowState),
                 ) {
                     items(keywordList.take(10)) { keyword ->
                         SuggestionChip(
@@ -452,7 +458,12 @@ private fun WhereToWatchSection(
                     color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.6f),
                     modifier = Modifier.width(70.dp),
                 )
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                val providersRowState = rememberLazyListState()
+                LazyRow(
+                    state = providersRowState,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.mouseHorizontalScroll(providersRowState),
+                ) {
                     items(providers.sortedBy { it.displayPriority }) { provider ->
                         WatchProviderLogo(provider = provider, watchLink = region.link)
                     }

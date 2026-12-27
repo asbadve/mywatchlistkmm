@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 
 /**
  * A single-choice row of options - Today/Week, the search filters, Movie/TV - as a Material 3
@@ -42,8 +43,9 @@ fun ConnectedChoiceGroup(
     isLoadingState: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = ConnectedChoiceGroupConstant.HORIZONTAL_PADDING),
 ) {
+    val scrollState = rememberScrollState()
     Row(
-        modifier = modifier.horizontalScroll(rememberScrollState()).padding(contentPadding),
+        modifier = modifier.mouseHorizontalScroll(scrollState).horizontalScroll(scrollState).padding(contentPadding),
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
     ) {
         options.forEachIndexed { index, label ->

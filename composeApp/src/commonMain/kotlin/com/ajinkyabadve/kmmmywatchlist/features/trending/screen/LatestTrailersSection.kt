@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.rememberAsyncImagePainter
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
 import com.ajinkyabadve.kmmmywatchlist.core.asString
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.design.choice.ConnectedChoiceGroup
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.Trailer
 import com.ajinkyabadve.kmmmywatchlist.features.trending.model.TrailerSource
@@ -129,7 +130,7 @@ fun LatestTrailersSection(
                 state = railState,
                 contentPadding = PaddingValues(horizontal = 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(top = 12.dp),
+                modifier = Modifier.padding(top = 12.dp).mouseHorizontalScroll(railState),
             ) {
                 items(trailers, key = { it.video.id }) { trailer ->
                     TrailerCard(

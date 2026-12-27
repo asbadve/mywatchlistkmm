@@ -43,11 +43,14 @@ import androidx.compose.ui.input.pointer.isCtrlPressed
 import androidx.compose.ui.input.pointer.isMetaPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import coil3.compose.rememberAsyncImagePainter
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mousePageFlip
 import compose.icons.FeatherIcons
 import compose.icons.feathericons.Download
 import compose.icons.feathericons.ZoomIn
@@ -108,9 +111,10 @@ fun FullscreenMediaGallery(
                 isZoomed = false
             }
 
+            val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             HorizontalPager(
                 state = pagerState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().mousePageFlip(pagerState, isRtl = isRtl, enabled = !isZoomed),
                 userScrollEnabled = !isZoomed,
             ) { page ->
                 val imageUrl = images[page]

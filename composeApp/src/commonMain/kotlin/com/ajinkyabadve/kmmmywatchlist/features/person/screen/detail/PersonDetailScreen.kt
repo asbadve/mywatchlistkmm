@@ -69,6 +69,7 @@ import com.ajinkyabadve.kmmmywatchlist.core.ui.AppLoadingIndicator
 import com.ajinkyabadve.kmmmywatchlist.core.ui.DetailTopBar
 import com.ajinkyabadve.kmmmywatchlist.core.ui.collapsingTopBar
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.NotificationOptInDialog
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.core.ui.rememberCollapsibleBarState
 import com.ajinkyabadve.kmmmywatchlist.core.ui.text.ExpandableText
 import com.ajinkyabadve.kmmmywatchlist.design.util.FullscreenMediaGallery
@@ -627,9 +628,12 @@ private fun PersonCreditsRow(
             modifier = Modifier.padding(horizontal = 16.dp),
         )
         Spacer(modifier = Modifier.height(12.dp))
+        val creditsRowState = rememberLazyListState()
         LazyRow(
+            state = creditsRowState,
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.mouseHorizontalScroll(creditsRowState),
         ) {
             items(credits) { credit ->
                 PersonCreditCard(credit = credit, caption = caption(credit), onClick = { onCreditClicked(credit) })

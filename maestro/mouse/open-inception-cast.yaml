@@ -1,0 +1,14 @@
+# Used by maestro/mouse-drag-rows.sh: Inception's detail screen with its cast row on screen.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- runFlow:
+    file: ../subflows/open-search-result.yaml
+    env:
+      QUERY: "Inception"
+- scrollUntilVisible:
+    element: "Leonardo DiCaprio"
+    direction: DOWN
+    centerElement: true
+    timeout: 20000
+- waitForAnimationToEnd

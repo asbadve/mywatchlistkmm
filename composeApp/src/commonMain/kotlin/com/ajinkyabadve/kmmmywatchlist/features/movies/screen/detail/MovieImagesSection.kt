@@ -23,6 +23,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.rememberAsyncImagePainter
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.BackdropImage
 
 @Composable
@@ -60,6 +61,7 @@ fun MovieImagesSection(
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 itemsIndexed(photoList) { index, image ->
                     val density = androidx.compose.ui.platform.LocalDensity.current.density

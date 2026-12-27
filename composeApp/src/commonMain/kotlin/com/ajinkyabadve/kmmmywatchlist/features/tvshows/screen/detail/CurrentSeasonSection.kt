@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImagePainter
 import coil3.compose.rememberAsyncImagePainter
 import com.ajinkyabadve.kmmmywatchlist.core.ImageConfigResolver
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.core.ui.text.ExpandableText
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.SectionHeaderWithScrollHint
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.Episode
@@ -170,6 +171,7 @@ fun CurrentSeasonSection(
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 items(season.episodes) { episode ->
                     EpisodeCard(episode = episode)

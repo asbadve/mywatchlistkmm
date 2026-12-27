@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.ajinkyabadve.kmmmywatchlist.core.ui.mouseHorizontalScroll
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.SectionHeaderWithScrollHint
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.Tv
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.screen.mediaTvShowRow
@@ -44,6 +45,7 @@ fun TvSimilarSection(
             LazyRow(
                 state = lazyRowState,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier.mouseHorizontalScroll(lazyRowState),
             ) {
                 items(similarTvShows.take(10)) { tvShow ->
                     val density = androidx.compose.ui.platform.LocalDensity.current.density
