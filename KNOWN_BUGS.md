@@ -50,17 +50,6 @@ https://issuetracker.google.com/issues/325299275. Skipped with `skipOnAndroid(..
 **Next step:** when androidx Compose UI ships a fix (or this project's version moves past it),
 remove the `skipOnAndroid` calls and rerun `connectedDebugAndroidTest` a few times.
 
-## Web: My Fav lists don't update after a change until the page reloads
-**What you see:** on web, after removing a title from Favorites/Watchlist, creating a list or
-deleting one, My Fav still shows the old contents; a page reload shows the change. (Phones and
-desktop update at once.) Found 2026-12-28 by `web-e2e` tests 07-09, which reload where Maestro
-checks straight away.
-**Cause (likely):** the web lists are network-only `Pager`s (`NetworkPagingSource`) that nothing
-invalidates after a change - `markPendingDelete`/`upsertListLocally` etc. are no-ops or update an
-in-memory copy the pager doesn't read.
-**Next step:** invalidate the web paging source after each change; then remove the reloads from
-`web-e2e/tests/favorite-watchlist.ts` and 09.
-
 ## Web: "This node does not have an owner" when clicking right after switching My Fav tabs
 **What you see:** on web, scroll My Fav > Favorites, switch to Watchlist and click a card
 straight away: the app throws `IllegalStateException: This node does not have an owner`
@@ -82,3 +71,15 @@ the tap avoids it; `web-e2e`'s `typeInto` does, and retypes if the field doesn't
 of the tap - fast typists, or a barcode/password manager filling the field).
 **Next step:** try a password manager or a fast paste into the New list name field; if it
 reproduces, look at how Compose web hands focus to its hidden input.
+
+## Web: a detail page shows Favorite/Watchlist off until TMDB answers
+**What you see:** on web, open a title that is in your Favorites: for a moment (until TMDB's
+`account_states` answers, typically under half a second) both checkboxes show unchecked. Tapping
+one in that moment favorites a title that already is (harmless on TMDB, but the box then shows
+the wrong state). Phones and desktop show the saved state at once from their database.
+Found 2026-12-29 by `web-e2e` (tests 07/08 read the boxes too early; `openDetailAndAwaitState`
+now waits).
+**Cause:** `MediaActionsState.load` shows `trackedCategories` first, which is always empty on web
+(no local table), and enables the buttons before `account_states` returns.
+**Next step:** on web, keep the buttons in their loading state until `account_states` answers
+(or answer `trackedCategories` from the account lists the Upcoming mirror already fetches).

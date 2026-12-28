@@ -86,11 +86,8 @@ async function createAddRemoveDelete(page: Page): Promise<void> {
   await expect(page.getByRole('button', { name: 'Delete list' })).toBeAttached();
   await goBack(page);
   const listRow = page.getByRole('button', { name: new RegExp(`^${LIST_NAME}\\b`) });
-  // On web My Fav's lists don't update after a change until the page reloads (KNOWN_BUGS.md) -
-  // reload where Maestro checks straight away. Drop these reloads once that is fixed.
-  await launch(page);
-  await tap(navTab(page, 'My Fav'));
-  await openAccountList(page, 'Lists');
+  // No reload: the Lists grid must already show the new list (it used to need one on web - see
+  // NetworkPagingInvalidator). Same for the deletion at the end.
   await scrollUntilAttached(page, listRow);
 
   await tap(navTab(page, 'Trending'));
@@ -99,8 +96,9 @@ async function createAddRemoveDelete(page: Page): Promise<void> {
   const dialog = page.getByRole('dialog');
   await tapAddOnDialogRow(page, dialog);
   await tap(dialog.getByRole('button', { name: 'Cancel', exact: true }));
+  await goBack(page);
+  await goBack(page);
 
-  await launch(page); // see the reload note above
   await tap(navTab(page, 'My Fav'));
   await openAccountList(page, 'Lists');
   await scrollUntilAttached(page, listRow);
@@ -112,8 +110,5 @@ async function createAddRemoveDelete(page: Page): Promise<void> {
   await expect(page.getByText('Delete this list?')).toBeAttached();
   await tapAndAwaitTmdb(page, page.getByRole('button', { name: 'Delete', exact: true }), TMDB_WRITE.deleteList);
   await expect(page.getByText('Delete this list?')).toHaveCount(0);
-  await launch(page); // see the reload note above
-  await tap(navTab(page, 'My Fav'));
-  await openAccountList(page, 'Lists');
   await expectNotInList(page, listRow);
 }

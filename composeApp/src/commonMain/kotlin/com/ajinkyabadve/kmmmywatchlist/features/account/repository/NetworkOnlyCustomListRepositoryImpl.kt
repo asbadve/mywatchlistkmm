@@ -24,6 +24,7 @@ private object NetworkOnlyCustomListConstant {
 internal class NetworkOnlyCustomListRepositoryImpl(
     private val listsRepository: ListsRepository,
     private val store: NetworkCustomListStore,
+    private val pagingInvalidator: NetworkPagingInvalidator,
 ) : CustomListRepository {
     private val lists get() = store.lists
     private val listItems get() = store.listItems
@@ -33,23 +34,32 @@ internal class NetworkOnlyCustomListRepositoryImpl(
     override fun pagedFlow(
         accountId: Long,
         sessionId: String,
-    ): Flow<PagingData<TmdbList>> =
+    ): Flow<PagingData<TmdbList>> {
+        val gridSources =
+            pagingInvalidator.register {
+                NetworkPagingSource { page ->
+                    val response = listsRepository.getLists(accountId, sessionId, page)
+                    response.list.orEmpty() to response.totalPages
+                }
+            }
         // initialLoadSize defaults to pageSize * 3 - see SqliteTrackedMediaRepositoryImpl's
         // identical comment for why this is pinned to one page instead.
-        Pager(
-            PagingConfig(
-                pageSize = NetworkOnlyCustomListConstant.PAGE_SIZE,
-                initialLoadSize = NetworkOnlyCustomListConstant.PAGE_SIZE,
-            ),
-        ) {
-            NetworkPagingSource { page ->
-                val response = listsRepository.getLists(accountId, sessionId, page)
-                response.list.orEmpty() to response.totalPages
-            }
-        }.flow
+        return Pager(
+            config =
+                PagingConfig(
+                    pageSize = NetworkOnlyCustomListConstant.PAGE_SIZE,
+                    initialLoadSize = NetworkOnlyCustomListConstant.PAGE_SIZE,
+                ),
+            // A lambda, not the factory itself: it is a function type on the JVM but not on JS.
+            pagingSourceFactory = { gridSources() },
+        ).flow
+    }
 
+    // Called once TMDB has created the list. This and the other changes below reload the Lists
+    // grid (see NetworkPagingInvalidator), as the SQLite write does elsewhere.
     override suspend fun upsertListLocally(list: TmdbList) {
         lists.update { current -> listOf(list) + current.filterNot { it.id == list.id } }
+        pagingInvalidator.invalidateAll()
     }
 
     override fun observeListDetail(listId: Long): Flow<TmdbListDetail?> =
@@ -91,6 +101,7 @@ internal class NetworkOnlyCustomListRepositoryImpl(
     override suspend fun removeListLocally(listId: Long) {
         lists.update { current -> current.filterNot { it.id == listId } }
         listItems.update { current -> current - listId }
+        pagingInvalidator.invalidateAll()
     }
 
     override suspend fun markItemPendingDelete(
@@ -114,6 +125,7 @@ internal class NetworkOnlyCustomListRepositoryImpl(
         listItems.update { current ->
             current + (listId to current[listId].orEmpty().filterNot { it.movieId == movieId.toInt() })
         }
+        pagingInvalidator.invalidateAll() // the grid shows each list's item count
     }
 
     private fun updateItem(

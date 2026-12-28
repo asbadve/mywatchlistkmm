@@ -12,6 +12,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.account.model.TmdbListPageResult
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeListsRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkCustomListStore
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkOnlyCustomListRepositoryImpl
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkPagingInvalidator
 import com.ajinkyabadve.kmmmywatchlist.features.auth.model.UserSession
 import kotlin.test.Test
 
@@ -38,7 +39,7 @@ class AddToListDialogUiTest {
                     accountId = ACCOUNT_ID,
                     sessionId = SESSION_ID,
                     listsRepository = fakeListsRepository,
-                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store),
+                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator()),
                 )
 
             setContent {
@@ -47,7 +48,7 @@ class AddToListDialogUiTest {
                     movieId = MOVIE_ID,
                     onDismiss = {},
                     listsRepository = fakeListsRepository,
-                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store),
+                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator()),
                     listsScreenModel = screenModel,
                 )
             }

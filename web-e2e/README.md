@@ -26,9 +26,8 @@ test checks the web version of the same thing.
 
 07-09 and 13 write to the real TMDB account like the Maestro flows: "Inception" and "Breaking Bad"
 must be in neither Favorites nor Watchlist, "The Batman: Part II" not on the Watchlist, and there
-must be no list named "Maestro test list".
-On web, My Fav doesn't show a change until the page reloads (KNOWN_BUGS.md), so these reload
-where Maestro checks straight away - drop the reloads once that is fixed.
+must be no list named "Maestro test list". Like the Maestro flows, they check My Fav straight
+after each change, without reloading the page.
 
 ## Setup (once)
 
@@ -87,6 +86,10 @@ elements are found by role and accessible name (`contentDescription` or text), l
   reaches TMDB - it looks like an app bug but isn't.
 - `tap()` waits for the node's position to settle first: after a scroll the mirrored node can
   trail for a moment, and a click then hits whatever is at the old position.
+- Open a title's page with `openDetailAndAwaitState()` before reading or tapping its Favorite /
+  Watchlist boxes: on web they read unchecked until TMDB's `account_states` answers (KNOWN_BUGS.md).
+- `tap()` clicks the middle of the part of a node that is on screen - a card half below the
+  window's edge has its centre off screen.
 - After switching My Fav tabs use `openAccountList()`: the old tab's items stay in the page until
   the new one loads, and clicking one of them throws on web (KNOWN_BUGS.md).
 - Lazy rows and lists expose only the items on screen.
