@@ -1069,7 +1069,8 @@ tests, with its own Gradle tasks - without losing what makes the Compose UI test
 **Why a module and not a separate repo** (decided 2026-10-20): a separate repo can only test the
 built apps from outside (Maestro/Appium/Playwright). That works on Android/iOS, barely on desktop
 (Appium Mac2Driver: macOS only, automation-mode permission, fragile), and not at all on web -
-Compose draws the page onto one canvas, so browser tools find no elements. It would also mean
+Compose draws the page onto one canvas, so browser tools find no elements. (Since corrected: web
+mirrors its semantics into the DOM, and `web-e2e/` drives it with Playwright - 2026-12-28.) It would also mean
 building/installing every app per run, testing against the live TMDB API, and keeping two repos
 in step. A module in this repo keeps every platform covered.
 

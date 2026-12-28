@@ -72,7 +72,9 @@ Default on-device check is the **Maestro** flows in `maestro/`, run via `maestro
 Every user-visible feature adds or extends a flow in `maestro/` and commits it with the feature
 (testing-conventions, item 3; `maestro/README.md` "Adding a flow"). So does every defect fix: a
 flow reproducing the defect's steps, or an `adb` script in `maestro/` where Maestro can't produce
-the input, e.g. a mouse (testing-conventions, item 4).
+the input, e.g. a mouse (testing-conventions, item 4). Web isn't a Maestro target: its flows are
+Playwright tests in `web-e2e/` (see `web-e2e/README.md`), added or extended under the same rules
+when the feature or defect shows on web.
 - **Save progress after every journey**: Write/update the result file for each journey
   (`journeys/results/<yyyy-mm-dd>/<platform>/<journey>.md` + screenshots, and update
   `<platform>/results.md` summary status) immediately as soon as that journey finishes — never batch

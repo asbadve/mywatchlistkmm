@@ -316,6 +316,9 @@ expected console error is a `favicon.ico` 404. Kill the Gradle process when done
 
 ### Driving it: Playwright (`playwright@claude-plugins-official`, `mcp__plugin_playwright_*`)
 
+**Repeatable checks live in `web-e2e/`** (Playwright tests mirroring `maestro/`; `web-e2e/README.md`).
+Use the MCP browser below for one-off exploring, and put anything worth keeping there.
+
 Compose web draws to one `<canvas>`, **but also mirrors the semantics tree into a hidden DOM**
 (`position: fixed` divs with real on-screen bounds; `contentDescription`/text become the accessible
 name; a `testTag` becomes the element `id`). `browser_snapshot` shows it. Confirmed 2026-10-31 on
@@ -332,16 +335,16 @@ const stored = await page.evaluate(() => localStorage.getItem('trending_auto_scr
 - **`force: true` is required.** The canvas sits on top and "intercepts pointer events", so
   Playwright's actionability check fails; forced, the click lands on the canvas at the node's
   centre, which is what Compose handles.
-- **Every clickable is `role=button`** - `Role.Switch`/checkboxes included - and there is no
-  `aria-checked`. Match on name, and read state from `localStorage` (multiplatform-settings keys,
-  e.g. `privacy_policy_accepted_v1`, `trending_auto_scroll_enabled`) or from what's on screen.
+- **Roles are real since CMP 1.13** (checked 2026-12-28): `tab` with `selected`, `radio` with
+  `checked`, `checkbox`, `textbox`, `button`, `list` - e.g. `getByRole('tab', { name: 'Movies',
+  selected: true })`. (Before, every clickable was a plain `button` with no state.) Settings are
+  also readable from `localStorage` (multiplatform-settings keys, e.g. `privacy_policy_accepted_v1`,
+  `auth_session_id`).
 - **Off-screen nodes are 0x0 at (0,0)** (below a scroll fold, inside a dialog's hidden part).
   Scroll first with `page.mouse.wheel` aimed at a *visible* node's `boundingBox()`, and wait with
   `waitFor({ state: 'attached' })` - `visible` never resolves for them.
-- **After a dialog closes, the tree goes stale until a reload.** Closing the Account dialog (a
-  Navigation 3 `DialogSceneStrategy` entry) leaves the dialog's nodes in the DOM and drops the
-  whole home screen; mouse/wheel/keyboard input doesn't recover it. A semantics check made after
-  a dialog close silently reads the stale tree - use a pixel check there, or reload first.
+- **Closing a dialog no longer leaves a stale tree** (fixed by CMP 1.13, checked 2026-12-28 on the
+  Account dialog): the home screen's nodes come back and stay usable. Before, a reload was needed.
 - **Lazy rows expose only on-screen items.** To prove a carousel moved, compare the ordered item
   names over time (`getByRole('list').nth(i).getByRole('button')`) - bounding boxes stay put while
   the names change. Trending lists in order: 0 trailers, 1/3/5 Today-Week chips, 2 movies, 4 TV,
