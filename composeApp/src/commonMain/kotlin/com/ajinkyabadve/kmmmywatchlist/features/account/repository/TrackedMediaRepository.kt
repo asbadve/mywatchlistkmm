@@ -41,7 +41,7 @@ import kotlinx.datetime.todayIn
 import kotlinx.serialization.SerializationException
 import kotlin.time.Clock
 
-private object TrackedMediaConstant {
+internal object TrackedMediaConstant {
     /** How far before today [TrackedMediaRepository.observeUpcoming] looks on the primary date -
      *  enough for a movie that opened elsewhere to still be listed until it reaches the viewer's
      *  region (international windows run up to a few months). */

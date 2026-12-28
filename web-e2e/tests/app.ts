@@ -6,6 +6,7 @@
 // "intercepts pointer events", so Playwright's actionability check fails; forced, the click lands
 // on the canvas at the node's centre, which is what Compose handles.
 import { expect, type Locator, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 /** Where `npm run sign-in` saves the TMDB session (gitignored). */
@@ -84,6 +85,18 @@ export async function typeInto(page: Page, label: string, text: string): Promise
     await page.keyboard.press('Backspace');
   }
   await expect(typed, `"${label}" should hold "${text}"`).toHaveCount(1);
+}
+
+/** The saved sign-in (AUTH_FILE), pointed at [baseURL]. The session lives in the page's
+ *  localStorage, which browsers keep per address - and the dev server's port moves (8080, or 8081
+ *  when 8080 is taken) - so a session saved on one port would leave the tests signed out on another. */
+export function signedInState(baseURL: string | undefined) {
+  const state = JSON.parse(readFileSync(AUTH_FILE, 'utf8'));
+  if (!baseURL) return state;
+  const origin = new URL(baseURL).origin;
+  // Only the app's own entry moves - the file also holds themoviedb.org's, from signing in there.
+  const isApp = (o: { origin: string }) => o.origin.includes('localhost') || o.origin.includes('127.0.0.1');
+  return { ...state, origins: state.origins.map((o: { origin: string }) => (isApp(o) ? { ...o, origin } : o)) };
 }
 
 /** TMDB write requests the tests wait on - see [tapAndAwaitTmdb]. */

@@ -22,7 +22,10 @@ import com.ajinkyabadve.kmmmywatchlist.core.notification.LocalNotificationPermis
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.TrackedTvShowSummary
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.UpcomingDateKind
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.UpcomingMediaItem
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeAccountMediaRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeTrackedMediaRepository
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkTrackedMediaMirror
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.TrackedMediaRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.viewmodel.UpcomingReleasesScreenModel
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.MovieDetail
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.ReleaseDateItem
@@ -33,6 +36,8 @@ import com.ajinkyabadve.kmmmywatchlist.features.notifications.NotificationJobSyn
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.ReleaseReminderCoordinator
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.model.ReminderKey
 import com.ajinkyabadve.kmmmywatchlist.features.notifications.repository.FakeReleaseReminderRepository
+import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchPageResult
+import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchResultItem
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeNotificationSettingsRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeRegionRepository
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.Episode
@@ -40,6 +45,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.Network
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.TvDetail
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.model.TvSeasonDetail
 import com.ajinkyabadve.kmmmywatchlist.features.tvshows.repository.FakeTvDetailCacheRepository
+import kotlinx.coroutines.flow.Flow
 import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,6 +70,46 @@ class UpcomingReleasesTabUiTest {
                 )
             }
             onNodeWithText("Nothing upcoming").assertExists()
+        }
+
+    /**
+     * Web keeps no local account lists, so its repository fills the tab from a network copy
+     * ([NetworkTrackedMediaMirror]) - this was always empty there. A favorited upcoming movie must
+     * show once the tab refreshes, as MyFavTabs does when the tab opens.
+     */
+    @Test
+    fun testNetworkOnlyAccountLists_fillTheTabOnRefresh() =
+        runComposeUiTest {
+            val accountMedia =
+                FakeAccountMediaRepository().apply {
+                    favoriteMoviesResult =
+                        Result.success(
+                            SearchPageResult(
+                                list =
+                                    listOf(
+                                        SearchResultItem(
+                                            id = NETWORK_MOVIE_ID,
+                                            title = NETWORK_MOVIE_TITLE,
+                                            releaseDate = FLAG_PRIMARY_DATE,
+                                        ),
+                                    ),
+                                totalPages = 1,
+                            ),
+                        )
+                }
+            val viewModel =
+                UpcomingReleasesScreenModel(
+                    NetworkMirrorTrackedMediaRepository(NetworkTrackedMediaMirror(accountMedia)),
+                    FakeTvDetailCacheRepository(),
+                    movieDetailCacheRepository = FakeMovieDetailCacheRepository(),
+                    regionRepository = FakeRegionRepository(),
+                )
+            setContent { UpcomingReleasesTab(windowSize = WindowSize.COMPACT, viewModel = viewModel) }
+            onNodeWithText("Nothing upcoming").assertExists()
+
+            viewModel.refresh(NETWORK_ACCOUNT_ID, NETWORK_SESSION_ID)
+
+            waitUntil { onAllNodesWithText(NETWORK_MOVIE_TITLE).fetchSemanticsNodes().isNotEmpty() }
         }
 
     @Test
@@ -741,5 +787,24 @@ class UpcomingReleasesTabUiTest {
         val PHONE_WIDTH = 360.dp
         val MEDIUM_WIDTH = 700.dp
         val MIN_TITLE_WIDTH = 80.dp
+        const val NETWORK_MOVIE_ID = 55
+        const val NETWORK_MOVIE_TITLE = "Favorited Upcoming Movie"
+        const val NETWORK_ACCOUNT_ID = 1L
+        const val NETWORK_SESSION_ID = "session"
     }
+}
+
+/** The web repository's shape: everything a fake, except the three methods web serves from the
+ *  network copy. */
+private class NetworkMirrorTrackedMediaRepository(
+    private val mirror: NetworkTrackedMediaMirror,
+) : TrackedMediaRepository by FakeTrackedMediaRepository() {
+    override fun observeUpcoming(): Flow<List<UpcomingMediaItem>> = mirror.upcomingMovies
+
+    override fun observeTrackedTvShows(): Flow<List<TrackedTvShowSummary>> = mirror.trackedTvShows
+
+    override suspend fun refreshAll(
+        accountId: Long,
+        sessionId: String,
+    ) = mirror.refresh(accountId, sessionId)
 }

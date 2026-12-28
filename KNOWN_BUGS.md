@@ -50,16 +50,6 @@ https://issuetracker.google.com/issues/325299275. Skipped with `skipOnAndroid(..
 **Next step:** when androidx Compose UI ships a fix (or this project's version moves past it),
 remove the `skipOnAndroid` calls and rerun `connectedDebugAndroidTest` a few times.
 
-## Web: My Fav > Upcoming is always empty
-**What you see:** on web, My Fav > Upcoming says nothing is upcoming, whatever is in Favorites
-and Watchlist.
-**Cause:** the web tracked-media repository (`NetworkOnlyTrackedMediaRepositoryImpl`, no local
-table) returned empty lists from `observeUpcoming`/`observeTrackedTvShows` and did nothing in
-`refreshAll`.
-**Next step:** a fix is on branch `fix/myfav-upcoming-web` (an in-memory network copy,
-`NetworkTrackedMediaMirror`, with unit + UI tests) - check it in a browser, then add a
-`web-e2e/` test for it with the PR.
-
 ## Web: My Fav lists don't update after a change until the page reloads
 **What you see:** on web, after removing a title from Favorites/Watchlist, creating a list or
 deleting one, My Fav still shows the old contents; a page reload shows the change. (Phones and

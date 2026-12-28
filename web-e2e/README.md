@@ -21,10 +21,12 @@ test checks the web version of the same thing.
 | `10-signed-in-account.spec.ts` | 10 | `@signed-in`: the avatar is labelled with `TMDB_USERNAME`; Account shows "Log out" |
 | `11-dynamic-color.spec.ts` | 11 | Wallpaper colours are Android 12+ only: on web, as on iOS, the row is absent |
 | `12-release-reminder-hero.spec.ts` | 12 | `@signed-in`: an unreleased title's hero has Favorite, Watchlist, Add to list. Reminders are mobile only, so no "Remind me" on web |
+| `13-signed-in-upcoming.spec.ts` | none (web only) | `@signed-in`, writes and undoes: watchlists "The Batman: Part II" (unreleased) and finds it under My Fav > Upcoming, which was always empty on web |
 | `mouse-drag-rows.spec.ts` | `mouse-drag-rows.sh` | GitHub #33: a mouse drag moves the cast row without opening the person, and Shift + wheel moves it too (adb can't send that) |
 
-07-09 write to the real TMDB account like their Maestro flows: "Inception" and "Breaking Bad"
-must be in neither Favorites nor Watchlist, and there must be no list named "Maestro test list".
+07-09 and 13 write to the real TMDB account like the Maestro flows: "Inception" and "Breaking Bad"
+must be in neither Favorites nor Watchlist, "The Batman: Part II" not on the Watchlist, and there
+must be no list named "Maestro test list".
 On web, My Fav doesn't show a change until the page reloads (KNOWN_BUGS.md), so these reload
 where Maestro checks straight away - drop the reloads once that is fixed.
 
@@ -60,7 +62,8 @@ TMDB_USERNAME=<username> npm test             # now also runs the @signed-in tes
 ```
 
 The session is saved to `.auth/tmdb.json` (gitignored - it is a live TMDB session; never commit
-it) and is tied to the address you signed in on, so sign in on the same `WEB_URL` you test on.
+it). The session lives in the page's per-address storage, so the tests move it to whatever
+`WEB_URL` you test on (`signedInState()` in `tests/app.ts`) - it works on 8080 and 8081 alike.
 Re-run `npm run sign-in` when it expires. Without the file the signed-in tests are not run.
 
 ## How the web app is driven
