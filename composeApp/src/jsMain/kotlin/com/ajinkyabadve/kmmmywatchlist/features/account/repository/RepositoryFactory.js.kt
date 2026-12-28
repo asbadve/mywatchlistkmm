@@ -9,7 +9,10 @@ internal actual fun createTrackedMediaRepository(
     databaseProvider: suspend () -> MyDatabase,
 ): TrackedMediaRepository = NetworkOnlyTrackedMediaRepositoryImpl(accountMediaRepository)
 
+// One store for the whole page, as there is one database elsewhere - see NetworkCustomListStore.
+private val sharedCustomListStore = NetworkCustomListStore()
+
 internal actual fun createCustomListRepository(
     listsRepository: ListsRepository,
     databaseProvider: suspend () -> MyDatabase,
-): CustomListRepository = NetworkOnlyCustomListRepositoryImpl(listsRepository)
+): CustomListRepository = NetworkOnlyCustomListRepositoryImpl(listsRepository, sharedCustomListStore)

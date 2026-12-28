@@ -61,17 +61,47 @@ export async function expectSelectedTab(page: Page, name: string): Promise<void>
 }
 
 const TYPING_DELAY_MS = 40;
+const FIELD_SETTLE_MS = 300;
+const TYPING_ATTEMPTS = 3;
 
-/** Types [text] into the text field labelled [label], and checks the field then holds exactly
- *  [text]. Typed at full speed, characters sometimes land out of order on web (KNOWN_BUGS.md) -
- *  so type a little slower, and fail here rather than act on a garbled value. */
+/** Types [text] into the text field labelled [label] and checks the field then holds exactly
+ *  [text], retyping if not. Keys sent the moment the field is tapped can be dropped or land out of
+ *  order on web ("aestro test list", "Mest liststro tea" - KNOWN_BUGS.md), so it waits for the
+ *  field to settle first, and never acts on a garbled value. */
 export async function typeInto(page: Page, label: string, text: string): Promise<void> {
   const field = page.getByRole('textbox', { name: label });
   await expect(field).toBeAttached();
   await tap(field);
-  await page.keyboard.type(text, { delay: TYPING_DELAY_MS });
   // Once filled, the field's text is its content (the label no longer names it).
-  await expect(page.getByRole('textbox').filter({ hasText: text })).toHaveCount(1);
+  const typed = page.getByRole('textbox').filter({ hasText: text });
+  for (let attempt = 1; attempt <= TYPING_ATTEMPTS; attempt++) {
+    await page.waitForTimeout(FIELD_SETTLE_MS);
+    await page.keyboard.type(text, { delay: TYPING_DELAY_MS });
+    await page.waitForTimeout(FIELD_SETTLE_MS);
+    if ((await typed.count()) === 1) return;
+    console.log(`typeInto: "${label}" did not hold "${text}" (attempt ${attempt}) - retyping`);
+    await page.keyboard.press('ControlOrMeta+A');
+    await page.keyboard.press('Backspace');
+  }
+  await expect(typed, `"${label}" should hold "${text}"`).toHaveCount(1);
+}
+
+/** TMDB write requests the tests wait on - see [tapAndAwaitTmdb]. */
+export const TMDB_WRITE = {
+  createList: { method: 'POST', url: /\/3\/list\?/ },
+  addToList: { method: 'POST', url: /\/3\/list\/\d+\/add_item\?/ },
+  removeFromList: { method: 'POST', url: /\/3\/list\/\d+\/remove_item\?/ },
+  deleteList: { method: 'DELETE', url: /\/3\/list\/\d+\?/ },
+  favoriteOrWatchlist: { method: 'POST', url: /\/3\/account\/\d+\/(favorite|watchlist)\?/ },
+} as const;
+
+/** Taps [target] and waits for TMDB's answer to the write it sends. A test that reloads or closes
+ *  the page right after a tap would otherwise cancel the request mid-flight - the change then
+ *  never reaches TMDB, which looks like an app bug but isn't. */
+export async function tapAndAwaitTmdb(page: Page, target: Locator, write: { method: string; url: RegExp }): Promise<void> {
+  const response = page.waitForResponse((r) => r.request().method() === write.method && write.url.test(r.url()));
+  await tap(target);
+  expect((await response).ok(), `TMDB should accept ${write.method} ${write.url}`).toBe(true);
 }
 
 /** Opens search from Trending, searches [query] and opens the first exact-title result. */

@@ -17,7 +17,7 @@ test checks the web version of the same thing.
 | `06-background-restore.spec.ts` | 06 | The tab is frozen and resumed (Chrome's background-tab lifecycle) with a detail screen open |
 | `07-signed-in-favorites-watchlist.spec.ts` | 07 | `@signed-in`, writes and undoes: "Inception" (Movie). Favorite/Watchlist are checkboxes, so their state is asserted directly |
 | `08-signed-in-tv-favorites-watchlist.spec.ts` | 08 | `@signed-in`, writes and undoes: "Breaking Bad" (TV) |
-| `09-signed-in-lists.spec.ts` | 09 | `@signed-in`, writes and undoes. **Expected to fail** (`test.fail`): the Add to list dialog shows no lists on web (KNOWN_BUGS.md). Deletes its list if it fails |
+| `09-signed-in-lists.spec.ts` | 09 | `@signed-in`, writes and undoes: create a list, add "Inception" from Add to list, remove it, delete the list. Deletes its list if it fails |
 | `10-signed-in-account.spec.ts` | 10 | `@signed-in`: the avatar is labelled with `TMDB_USERNAME`; Account shows "Log out" |
 | `11-dynamic-color.spec.ts` | 11 | Wallpaper colours are Android 12+ only: on web, as on iOS, the row is absent |
 | `12-release-reminder-hero.spec.ts` | 12 | `@signed-in`: an unreleased title's hero has Favorite, Watchlist, Add to list. Reminders are mobile only, so no "Remind me" on web |
@@ -79,6 +79,9 @@ elements are found by role and accessible name (`contentDescription` or text), l
 - Type with `typeInto()`: it types at 40 ms per key and checks the field then holds exactly the
   text (full-speed typing once scrambled a field on web - KNOWN_BUGS.md). A filled field's text
   is its content, not its label.
+- A tap that writes to TMDB goes through `tapAndAwaitTmdb()`, which waits for TMDB's answer. A
+  reload or page close straight after a plain `tap()` cancels the request, and the change never
+  reaches TMDB - it looks like an app bug but isn't.
 - `tap()` waits for the node's position to settle first: after a scroll the mirrored node can
   trail for a moment, and a click then hits whatever is at the old position.
 - After switching My Fav tabs use `openAccountList()`: the old tab's items stay in the page until

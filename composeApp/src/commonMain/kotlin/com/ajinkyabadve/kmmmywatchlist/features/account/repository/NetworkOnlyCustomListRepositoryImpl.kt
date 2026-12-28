@@ -3,11 +3,10 @@ package com.ajinkyabadve.kmmmywatchlist.features.account.repository
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingData
+import com.ajinkyabadve.kmmmywatchlist.features.account.model.NetworkListItemRow
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.TmdbList
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.TmdbListDetail
-import com.ajinkyabadve.kmmmywatchlist.features.movies.model.Movie
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 
@@ -16,23 +15,18 @@ private object NetworkOnlyCustomListConstant {
     const val PAGE_SIZE = 20
 }
 
-private data class ListItemRow(
-    val movieId: Int,
-    val movie: Movie,
-    val pendingDelete: Boolean = false,
-)
-
 /**
- * Web-only stand-in for [SqliteCustomListRepositoryImpl] - see
- * [NetworkOnlyTrackedMediaRepositoryImpl]'s identical kdoc for why. An in-memory-only mirror, not
- * a SQLite table: nothing here survives a page reload, and [pagedFlow] fetches TMDB directly
- * rather than reading this mirror.
+ * Web-only stand-in for [SqliteCustomListRepositoryImpl] - see `NetworkOnlyTrackedMediaRepositoryImpl`
+ * (jsMain) for why web skips SQLite. Keeps the lists in [store], an in-memory mirror shared by every
+ * instance (see [NetworkCustomListStore]); [pagedFlow] fetches TMDB directly rather than reading it.
+ * Lives in commonMain, though only the web factory creates it, so it can be unit-tested on the JVM.
  */
 internal class NetworkOnlyCustomListRepositoryImpl(
     private val listsRepository: ListsRepository,
+    private val store: NetworkCustomListStore,
 ) : CustomListRepository {
-    private val lists = MutableStateFlow<List<TmdbList>>(emptyList())
-    private val listItems = MutableStateFlow<Map<Long, List<ListItemRow>>>(emptyMap())
+    private val lists get() = store.lists
+    private val listItems get() = store.listItems
 
     override fun observeLists(): Flow<List<TmdbList>> = lists
 
@@ -80,6 +74,17 @@ internal class NetworkOnlyCustomListRepositoryImpl(
     ): TmdbListDetail {
         val detail = listsRepository.getListDetails(listId, sessionId)
         writeListDetail(listId, detail)
+        // observeListDetail only shows a list that is in the index. On SQLite platforms the Lists
+        // grid has already written its row; on web the grid reads TMDB directly, so after a page
+        // reload only a full sync() fills the index - and a list opened from the grid would spin
+        // forever. Record it here from its own details.
+        lists.update { current ->
+            if (current.any { it.id == listId }) {
+                current
+            } else {
+                current + TmdbList(id = listId, name = detail.name, description = detail.description, itemCount = detail.items.size)
+            }
+        }
         return detail
     }
 
@@ -114,7 +119,7 @@ internal class NetworkOnlyCustomListRepositoryImpl(
     private fun updateItem(
         listId: Long,
         movieId: Long,
-        transform: (ListItemRow) -> ListItemRow,
+        transform: (NetworkListItemRow) -> NetworkListItemRow,
     ) {
         listItems.update { current ->
             val items = current[listId].orEmpty().map { row -> if (row.movieId == movieId.toInt()) transform(row) else row }
@@ -126,7 +131,7 @@ internal class NetworkOnlyCustomListRepositoryImpl(
         listId: Long,
         detail: TmdbListDetail,
     ) {
-        listItems.update { current -> current + (listId to detail.items.map { ListItemRow(it.id, it) }) }
+        listItems.update { current -> current + (listId to detail.items.map { NetworkListItemRow(it.id, it) }) }
     }
 
     private suspend fun fetchAllLists(

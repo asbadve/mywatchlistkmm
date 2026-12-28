@@ -9,7 +9,8 @@ import kotlinx.serialization.SerializationException
 
 /**
  * Plain network-backed PagingSource for the web target, which skips the SQLite/RemoteMediator
- * mirror entirely - see [NetworkOnlyTrackedMediaRepositoryImpl]'s kdoc for why. Fetches TMDB's
+ * mirror entirely - see `NetworkOnlyTrackedMediaRepositoryImpl` (jsMain) for why. Lives in commonMain
+ * so it can be unit-tested on the JVM. Fetches TMDB's
  * page-number pagination directly, one page per load call, with no local cache to read back
  * through - unlike the SQLite platforms' `QueryPagingSource` + `RemoteMediator` pair, this is the
  * entire pipeline by itself.

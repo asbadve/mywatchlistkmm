@@ -3,7 +3,7 @@
 // gone. Writes to the real TMDB account - [title] must be in neither list beforehand; a failed run
 // undoes what it set.
 import { type Browser, expect, type Page } from '@playwright/test';
-import { AUTH_FILE, dismissNotificationPrompt, expectNotInList, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap } from './app';
+import { AUTH_FILE, dismissNotificationPrompt, expectNotInList, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE } from './app';
 
 const LISTS = ['Favorites', 'Watchlist'];
 const CHECKBOXES = ['Favorite', 'Watchlist'];
@@ -20,7 +20,7 @@ async function setBoth(page: Page, title: string, on: boolean): Promise<void> {
     const box = checkbox(page, name);
     await expect(box).toBeAttached();
     if ((await box.isChecked()) !== on) {
-      await tap(box);
+      await tapAndAwaitTmdb(page, box, TMDB_WRITE.favoriteOrWatchlist);
       await dismissNotificationPrompt(page);
     }
     if (on) await expect(box).toBeChecked();
@@ -28,8 +28,7 @@ async function setBoth(page: Page, title: string, on: boolean): Promise<void> {
   }
 }
 
-/** A fresh browser context sees what TMDB really has: within one context My Fav can keep showing
- *  a change's old state even after a reload (KNOWN_BUGS.md). */
+/** A fresh browser context: shows what TMDB really has, with nothing left over from this page. */
 async function withFreshPage<T>(browser: Browser, baseURL: string | undefined, body: (page: Page) => Promise<T>): Promise<T> {
   const context = await browser.newContext({ baseURL, storageState: AUTH_FILE });
   try {
@@ -71,8 +70,7 @@ async function roundTrip(page: Page, browser: Browser, baseURL: string | undefin
   await setBoth(page, title, false);
 
   // Maestro checks the lists right after going back; on web My Fav doesn't show a change until
-  // the page reloads, and the same browser may still show it then (KNOWN_BUGS.md). Check in a
-  // fresh context - this also proves TMDB was updated.
+  // the page reloads (KNOWN_BUGS.md). Check in a fresh context - this also proves TMDB was updated.
   await withFreshPage(browser, baseURL, async (fresh) => {
     await launch(fresh);
     await tap(navTab(fresh, 'My Fav'));
