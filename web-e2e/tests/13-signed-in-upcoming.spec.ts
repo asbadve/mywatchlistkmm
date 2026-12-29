@@ -29,20 +29,22 @@ async function undoWatchlist(browser: Browser): Promise<void> {
   }
 }
 
-test('an unreleased watchlisted film shows under Upcoming @signed-in', async ({ page, browser }) => {
-  try {
-    await launch(page);
-    await openDetailAndAwaitState(page, () => openSearchResult(page, TITLE));
-    const box = watchlistBox(page);
-    await expect(box, `"${TITLE}" must not be on the watchlist before the test`).not.toBeChecked();
-    await tapAndAwaitTmdb(page, box, TMDB_WRITE.favoriteOrWatchlist);
-    await expect(box).toBeChecked();
+// Always undone (the test itself leaves it on the watchlist), in afterEach rather than a finally:
+// a test that times out never reaches its own finally, but afterEach still runs, with its own time.
+test.afterEach(async ({ browser }) => {
+  await undoWatchlist(browser);
+});
 
-    await launch(page);
-    await tap(navTab(page, 'My Fav'));
-    await tap(page.getByRole('tab', { name: 'Upcoming', exact: true }));
-    await scrollUntilAttached(page, page.getByText(TITLE, { exact: false }).first());
-  } finally {
-    await undoWatchlist(browser);
-  }
+test('an unreleased watchlisted film shows under Upcoming @signed-in', async ({ page }) => {
+  await launch(page);
+  await openDetailAndAwaitState(page, () => openSearchResult(page, TITLE));
+  const box = watchlistBox(page);
+  await expect(box, `"${TITLE}" must not be on the watchlist before the test`).not.toBeChecked();
+  await tapAndAwaitTmdb(page, box, TMDB_WRITE.favoriteOrWatchlist);
+  await expect(box).toBeChecked();
+
+  await launch(page);
+  await tap(navTab(page, 'My Fav'));
+  await tap(page.getByRole('tab', { name: 'Upcoming', exact: true }));
+  await scrollUntilAttached(page, page.getByText(TITLE, { exact: false }).first());
 });

@@ -28,6 +28,8 @@ test checks the web version of the same thing.
 must be in neither Favorites nor Watchlist, "The Batman: Part II" not on the Watchlist, and there
 must be no list named "Maestro test list". Like the Maestro flows, they check My Fav straight
 after each change, without reloading the page.
+If one fails - or times out - an `afterEach` undoes what it wrote: Playwright runs `afterEach`
+(with its own time) even after a timeout, when the test's own `catch`/`finally` never runs.
 
 ## Setup (once)
 
