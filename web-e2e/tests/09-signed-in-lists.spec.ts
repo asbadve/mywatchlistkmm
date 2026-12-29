@@ -67,13 +67,14 @@ async function tapAddOnDialogRow(page: Page, dialog: Locator): Promise<void> {
   throw new Error(`no "Add to list" button on the "${LIST_NAME}" row`);
 }
 
-test('create a list, add and remove a movie, delete the list @signed-in', async ({ page, browser }) => {
-  try {
-    await createAddRemoveDelete(page);
-  } catch (error) {
-    await deleteLeftoverList(browser).catch((cleanupError) => console.error('Could not delete the test list:', cleanupError));
-    throw error;
-  }
+// In afterEach, not a catch: a test that times out never reaches its own catch, but afterEach
+// still runs, with its own time.
+test.afterEach(async ({ browser }, testInfo) => {
+  if (testInfo.status !== 'passed') await deleteLeftoverList(browser);
+});
+
+test('create a list, add and remove a movie, delete the list @signed-in', async ({ page }) => {
+  await createAddRemoveDelete(page);
 });
 
 async function createAddRemoveDelete(page: Page): Promise<void> {

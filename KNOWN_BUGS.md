@@ -54,14 +54,19 @@ remove the `skipOnAndroid` calls and rerun `connectedDebugAndroidTest` a few tim
 **What you see:** on web, scroll My Fav > Favorites, switch to Watchlist and click a card
 straight away: the app throws `IllegalStateException: This node does not have an owner`
 (compose-ui `requireOwner`, from a DOM event handler) - the dev build shows an error overlay.
-Waiting until the new list has loaded avoids it. Found 2026-12-28 by `web-e2e` test 07: until
-the new tab loads, the old tab's items are still in the page, and the click hit one of them.
-**Not yet checked:** whether a person clicking (rather than Playwright) can trigger it, and
-what a release build does with the exception.
-**Next step:** reproduce by hand in the browser; if it reproduces, check whether it's a Compose
-Multiplatform bug (a click on a node being disposed) and report it upstream.
-`web-e2e`'s `openAccountList` waits for the list to load to stay clear of it.
-
+Seen once, 2026-12-28, in `web-e2e` test 07 (Inception in both lists, Playwright clicking the
+Favorites card's hidden accessibility element just as the tab switched).
+**Could not reproduce, 2026-12-29** (after #44-#46): 13 attempts, none threw - test 07 three
+times and 07/08 twice with `openAccountList`'s wait removed, and a probe clicking a leftover
+Favorites card right after switching to Watchlist (+ Movie chip) at 0/150/400/800 ms, both
+through its accessibility element and with a plain mouse click at its position.
+**Likely scope:** the throw came from a DOM event handler, i.e. Compose's hidden accessibility
+elements rather than the canvas a mouse or finger uses - so a screen reader activating an item
+of a list being torn down, not ordinary clicks. That code is Compose Multiplatform's, not ours.
+**Next step:** if it shows up again, save the full stack trace (the dev overlay or the
+console) and check it against Compose Multiplatform's issue tracker; report it upstream if new.
+`web-e2e`'s `openAccountList` still waits for each list to load (needed anyway: it clicks items
+of that list).
 ## Web: keys typed right after tapping a text field can be lost or land out of order
 **What you see:** Playwright typing into a web text field the instant it was tapped produced
 "aestro test list" (first key lost) and once "Mest liststro tea" (keys after the first landed

@@ -1,8 +1,8 @@
 // maestro/subflows/favorite-watchlist-roundtrip.yaml: favorite + watchlist [title] from its detail
 // screen, find it in My Fav's Favorites and Watchlist under [chip], then undo both and check it is
-// gone. Writes to the real TMDB account - [title] must be in neither list beforehand; a failed run
-// undoes what it set.
-import { type Browser, expect, type Page } from '@playwright/test';
+// gone. Writes to the real TMDB account - [title] must be in neither list beforehand; a failed or
+// timed-out run undoes what it set.
+import { type Browser, expect, type Page, test } from '@playwright/test';
 import { dismissNotificationPrompt, expectNotInList, goBack, launch, navTab, openAccountList, openDetailAndAwaitState, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, signedInState } from './app';
 
 const LISTS = ['Favorites', 'Watchlist'];
@@ -43,15 +43,16 @@ async function withFreshPage<T>(browser: Browser, baseURL: string | undefined, b
   }
 }
 
-export async function favoriteWatchlistRoundTrip(page: Page, browser: Browser, baseURL: string | undefined, title: string, chip: 'Movie' | 'TV'): Promise<void> {
-  try {
+/** Declares the round trip as the spec file's test, with its undo in an afterEach: a test that
+ *  times out never reaches its own catch/finally, but afterEach still runs, with its own time. */
+export function favoriteWatchlistRoundTripTest(name: string, title: string, chip: 'Movie' | 'TV'): void {
+  test.afterEach(async ({ browser, baseURL }, testInfo) => {
+    if (testInfo.status === 'passed') return;
+    await withFreshPage(browser, baseURL, (fresh) => setBoth(fresh, title, false));
+  });
+  test(name, async ({ page }) => {
     await roundTrip(page, title, chip);
-  } catch (error) {
-    await withFreshPage(browser, baseURL, (fresh) => setBoth(fresh, title, false)).catch((cleanupError) =>
-      console.error(`Could not undo "${title}" - check its Favorite/Watchlist by hand:`, cleanupError),
-    );
-    throw error;
-  }
+  });
 }
 
 async function roundTrip(page: Page, title: string, chip: 'Movie' | 'TV'): Promise<void> {
