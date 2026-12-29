@@ -108,9 +108,9 @@ Lessons from v1.2.0 (2026-10-05):
   branding. Keep the same sentence in the store listing description and the privacy policy.
   **In the app** (2026-12-29): `AccountScreen`'s settings list ends with `TmdbAttribution` -
   TMDB's official short logo (`tmdb_logo_short.xml`, converted path-for-path from their SVG) and
-  that sentence (`Res.string.tmdb_attribution_notice`). The listing and the hosted
-  `privacy-policy.html` still carried the 2026-09 wording ("uses the TMDB API but is not endorsed
-  or certified") - update them when this ships.
+  that sentence (`Res.string.tmdb_attribution_notice`). The hosted `privacy-policy.html` carries
+  it too (2026-12-29); paste the updated listing description (`docs/play-store-listing.md`) into
+  Play Console with the next release.
 - **Privacy policy** - Play Console requires a URL, and it must be one the in-app consent gate
   (below) can actually load. **Hosted on GitHub Pages** (`gh-pages` branch, `privacy-policy.html`
   - a standalone static page, no framework dependency): https://asbadve.github.io/mywatchlistkmm/privacy-policy.html.

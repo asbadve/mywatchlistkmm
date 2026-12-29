@@ -1411,7 +1411,8 @@ None - presentation only.
   string. (JustWatch's credit stays on the detail screens, where its data shows.)
 - [x] Logo content description in `strings.xml` (`tmdb_logo_content_description`).
 - [x] `docs/play-store-listing.md` (local) and the release-process skill updated.
-- [ ] Hosted `privacy-policy.html` (`gh-pages` branch) still has the old sentence - update it.
+- [x] Hosted `privacy-policy.html` (`gh-pages` branch) updated to the new sentence (2026-12-29,
+  wording only - effective date unchanged).
 - [ ] Paste the updated listing description into Play Console with the next release.
 - [x] Tests: `TmdbAttributionUiTest` (logo + exact notice; logo keeps TMDB's proportions) and
   `AccountScreenUiTest.testLoggedOutSettingsEndWithTheTmdbAttribution`; Maestro flows 03 and 10
