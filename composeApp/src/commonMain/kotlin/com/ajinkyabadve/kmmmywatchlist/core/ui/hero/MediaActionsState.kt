@@ -84,13 +84,16 @@ class MediaActionsState(
             // changes included) straight away. TMDB's account_states below replaces it when it
             // answers; offline it never does, and the icons used to fall back to "off" even for a
             // title in your favorites.
-            val local = trackedMediaRepository.trackedCategories(mediaId.toInt(), mediaType)
-            _uiState.update {
-                it.copy(
-                    isFavorite = AccountMediaCategory.FAVORITES in local,
-                    isInWatchlist = AccountMediaCategory.WATCHLIST in local,
-                    isLoading = false,
-                )
+            // Web keeps no local record (null): stay on the loading placeholder until TMDB answers -
+            // showing "off" meanwhile invited a tap that set the wrong state.
+            trackedMediaRepository.trackedCategories(mediaId.toInt(), mediaType)?.let { local ->
+                _uiState.update {
+                    it.copy(
+                        isFavorite = AccountMediaCategory.FAVORITES in local,
+                        isInWatchlist = AccountMediaCategory.WATCHLIST in local,
+                        isLoading = false,
+                    )
+                }
             }
             runCatchingApiCall("loading account states for $mediaType/$mediaId") {
                 val states = accountMediaRepository.getAccountStates(sessionId, mediaType, mediaId)

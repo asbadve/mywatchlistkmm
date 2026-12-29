@@ -127,11 +127,11 @@ internal class NetworkOnlyTrackedMediaRepositoryImpl(
         clearPendingDelete(snapshot.id, snapshot.mediaType, category) // also reloads the grids
     }
 
-    // No local table on web - the icons rely on account_states alone, as before.
+    // No local table on web: unknown, not "in no list" - the icons wait for account_states.
     override suspend fun trackedCategories(
         id: Int,
         mediaType: String,
-    ): Set<AccountMediaCategory> = emptySet()
+    ): Set<AccountMediaCategory>? = null
 
     // Called once TMDB has confirmed the removal. The title is already hidden (markPendingDelete) and
     // stays so; reloading brings the rest of the grid in line with TMDB.

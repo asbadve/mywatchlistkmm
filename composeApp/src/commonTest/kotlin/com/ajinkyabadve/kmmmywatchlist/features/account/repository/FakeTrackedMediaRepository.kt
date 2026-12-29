@@ -139,10 +139,13 @@ class FakeTrackedMediaRepository : TrackedMediaRepository {
         trackedCategoriesById[id to mediaType] = categories
     }
 
+    /** Set to model a repository with no local record (web): [trackedCategories] answers null. */
+    var hasNoLocalRecord = false
+
     override suspend fun trackedCategories(
         id: Int,
         mediaType: String,
-    ): Set<AccountMediaCategory> = trackedCategoriesById[id to mediaType].orEmpty()
+    ): Set<AccountMediaCategory>? = if (hasNoLocalRecord) null else trackedCategoriesById[id to mediaType].orEmpty()
 
     override suspend fun confirmDelete(
         id: Int,

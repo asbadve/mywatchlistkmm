@@ -4,6 +4,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.account.model.AccountStates
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.StatusResponse
 import com.ajinkyabadve.kmmmywatchlist.features.search.model.SearchPageResult
 import io.ktor.utils.io.errors.IOException
+import kotlinx.coroutines.CompletableDeferred
 
 class FakeAccountMediaRepository : AccountMediaRepository {
     var favoriteMoviesResult: Result<SearchPageResult>? = null
@@ -13,6 +14,9 @@ class FakeAccountMediaRepository : AccountMediaRepository {
     var setFavoriteResult: Result<StatusResponse>? = null
     var setWatchlistResult: Result<StatusResponse>? = null
     var accountStatesResult: Result<AccountStates>? = null
+
+    /** Set to hold [getAccountStates] unanswered until it is completed - TMDB still answering. */
+    var accountStatesGate: CompletableDeferred<Unit>? = null
 
     val setFavoriteCalls = mutableListOf<Boolean>()
     val setWatchlistCalls = mutableListOf<Boolean>()
@@ -74,5 +78,8 @@ class FakeAccountMediaRepository : AccountMediaRepository {
         sessionId: String,
         mediaType: String,
         mediaId: Long,
-    ): AccountStates = accountStatesResult.orDefault(AccountStates())
+    ): AccountStates {
+        accountStatesGate?.await()
+        return accountStatesResult.orDefault(AccountStates())
+    }
 }

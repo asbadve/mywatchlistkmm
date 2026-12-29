@@ -21,6 +21,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.auth.model.UserSession
 import com.ajinkyabadve.kmmmywatchlist.features.auth.repository.FakeAuthRepository
 import com.ajinkyabadve.kmmmywatchlist.features.settings.repository.FakeNotificationSettingsRepository
 import io.ktor.utils.io.errors.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -261,6 +262,46 @@ class MediaActionButtonsSectionUiTest {
                 )
             }
 
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.FAVORITE_CONTENT_DESCRIPTION).performClick()
+
+            assertEquals(listOf(false), fakeAccountMediaRepository.setFavoriteCalls)
+        }
+
+    /**
+     * No local record (web) and TMDB not answered yet: no Favorite/Watchlist buttons to tap, only
+     * the placeholder - they used to show "off" and a tap favorited a title that already was.
+     * Once TMDB answers, the heart is on and a tap turns favorite OFF.
+     */
+    @Test
+    fun testNoLocalRecordShowsNoButtonsUntilAccountStatesAnswers() =
+        runComposeUiTest {
+            val answer = CompletableDeferred<Unit>()
+            fakeAccountMediaRepository.accountStatesGate = answer
+            fakeAccountMediaRepository.accountStatesResult = Result.success(AccountStates(favorite = true, watchlist = false))
+            val mediaActionsState =
+                MediaActionsState(
+                    MediaTypeConstant.MOVIE,
+                    MediaActionButtonsUiTestConstant.MOVIE_ID,
+                    CoroutineScope(UnconfinedTestDispatcher()),
+                    fakeAccountMediaRepository,
+                    FakeTrackedMediaRepository().apply { hasNoLocalRecord = true },
+                    scheduleQueuedToggleSync = {},
+                ).apply { load(MediaActionButtonsUiTestConstant.SESSION_ID) }
+            setContent {
+                MediaActionButtonsSection(
+                    mediaId = MediaActionButtonsUiTestConstant.MOVIE_ID,
+                    colors = colors(),
+                    showAddToList = false,
+                    authRepository = fakeAuthRepository,
+                    mediaActionsState = mediaActionsState,
+                    listsRepository = FakeListsRepository(),
+                )
+            }
+
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.FAVORITE_CONTENT_DESCRIPTION).assertDoesNotExist()
+            onNodeWithContentDescription(MediaActionButtonsUiTestConstant.WATCHLIST_CONTENT_DESCRIPTION).assertDoesNotExist()
+
+            answer.complete(Unit)
             onNodeWithContentDescription(MediaActionButtonsUiTestConstant.FAVORITE_CONTENT_DESCRIPTION).performClick()
 
             assertEquals(listOf(false), fakeAccountMediaRepository.setFavoriteCalls)
