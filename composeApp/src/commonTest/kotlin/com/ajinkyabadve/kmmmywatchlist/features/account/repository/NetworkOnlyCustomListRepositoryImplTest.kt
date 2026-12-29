@@ -22,8 +22,8 @@ class NetworkOnlyCustomListRepositoryImplTest {
         runTest {
             val store = NetworkCustomListStore()
             fakeListsRepository.listsResult = Result.success(TmdbListPageResult(page = 1, list = LISTS, totalPages = 1))
-            val syncing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
-            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
+            val syncing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
+            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
 
             syncing.sync(ACCOUNT_ID, SESSION_ID)
 
@@ -34,8 +34,8 @@ class NetworkOnlyCustomListRepositoryImplTest {
     fun testListCreatedThroughOneInstance_isSeenByAnother() =
         runTest {
             val store = NetworkCustomListStore()
-            val creating = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
-            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
+            val creating = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
+            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
 
             creating.upsertListLocally(NEW_LIST)
 
@@ -48,8 +48,8 @@ class NetworkOnlyCustomListRepositoryImplTest {
             val store = NetworkCustomListStore()
             fakeListsRepository.listsResult = Result.success(TmdbListPageResult(page = 1, list = LISTS, totalPages = 1))
             fakeListsRepository.listDetailsResult = Result.success(TmdbListDetail(name = FIRST_LIST_NAME))
-            val writing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
-            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
+            val writing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
+            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
 
             writing.sync(ACCOUNT_ID, SESSION_ID)
             writing.refreshListDetail(FIRST_LIST_ID, SESSION_ID)
@@ -62,7 +62,7 @@ class NetworkOnlyCustomListRepositoryImplTest {
         runTest {
             // After a web page reload nothing has synced the index; opening a list must still show it.
             fakeListsRepository.listDetailsResult = Result.success(TmdbListDetail(name = FIRST_LIST_NAME))
-            val repository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, NetworkCustomListStore())
+            val repository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, NetworkCustomListStore(), NetworkPagingInvalidator())
 
             repository.refreshListDetail(FIRST_LIST_ID, SESSION_ID)
 
@@ -74,8 +74,8 @@ class NetworkOnlyCustomListRepositoryImplTest {
     fun testListRemovedThroughOneInstance_isGoneForAnother() =
         runTest {
             val store = NetworkCustomListStore()
-            val writing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
-            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store)
+            val writing = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
+            val reading = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, store, NetworkPagingInvalidator())
             writing.upsertListLocally(NEW_LIST)
 
             writing.removeListLocally(NEW_LIST.id)

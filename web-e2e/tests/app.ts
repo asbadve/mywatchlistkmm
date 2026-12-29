@@ -36,6 +36,20 @@ export async function tap(locator: Locator): Promise<void> {
       return settled;
     }, { intervals: [POSITION_POLL_MS] })
     .toBe(true);
+  // Click the middle of the part that is on screen: a card half below the window's edge has its
+  // centre off screen, and a click there lands on nothing.
+  const box = await target.boundingBox();
+  const viewport = target.page().viewportSize();
+  if (box && viewport) {
+    const top = Math.max(box.y, 0);
+    const bottom = Math.min(box.y + box.height, viewport.height);
+    const left = Math.max(box.x, 0);
+    const right = Math.min(box.x + box.width, viewport.width);
+    if (bottom > top && right > left) {
+      await target.click({ force: true, position: { x: (left + right) / 2 - box.x, y: (top + bottom) / 2 - box.y } });
+      return;
+    }
+  }
   await target.click({ force: true });
 }
 
@@ -99,6 +113,17 @@ export function signedInState(baseURL: string | undefined) {
   return { ...state, origins: state.origins.map((o: { origin: string }) => (isApp(o) ? { ...o, origin } : o)) };
 }
 
+/** Runs [open] - a tap that opens a title's detail page - and waits until the page knows whether
+ *  the title is in Favorites/Watchlist. Until TMDB's account_states answers, web shows both
+ *  checkboxes unchecked (phones read their database first), so reading or tapping them sooner
+ *  acts on the wrong state. */
+export async function openDetailAndAwaitState(page: Page, open: () => Promise<void>): Promise<void> {
+  const states = page.waitForResponse((r) => /\/account_states\?/.test(r.url()));
+  await open();
+  await states;
+  await page.waitForTimeout(STATE_SETTLE_MS);
+}
+
 /** TMDB write requests the tests wait on - see [tapAndAwaitTmdb]. */
 export const TMDB_WRITE = {
   createList: { method: 'POST', url: /\/3\/list\?/ },
@@ -134,6 +159,7 @@ export async function goBack(page: Page): Promise<void> {
 const MAX_SCROLLS = 15;
 const SCROLL_STEP_PX = 500;
 const SCROLL_SETTLE_MS = 400;
+const STATE_SETTLE_MS = 300;
 
 /** Mouse-wheel over the middle of the page - the content area on every layout. */
 async function wheel(page: Page, deltaY: number): Promise<void> {

@@ -4,7 +4,7 @@
 // under Upcoming, then undoes it - writes to the real TMDB account; the film must not be on the
 // watchlist beforehand.
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { launch, navTab, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, signedInState } from './app';
+import { launch, navTab, openDetailAndAwaitState, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, signedInState } from './app';
 
 // Due in 2027 (as of 2026-12) - swap in another far-off title once it comes out.
 const TITLE = 'The Batman: Part II';
@@ -19,7 +19,7 @@ async function undoWatchlist(browser: Browser): Promise<void> {
   try {
     const page = await context.newPage();
     await launch(page);
-    await openSearchResult(page, TITLE);
+    await openDetailAndAwaitState(page, () => openSearchResult(page, TITLE));
     const box = watchlistBox(page);
     await expect(box).toBeAttached();
     if (await box.isChecked()) await tapAndAwaitTmdb(page, box, TMDB_WRITE.favoriteOrWatchlist);
@@ -32,7 +32,7 @@ async function undoWatchlist(browser: Browser): Promise<void> {
 test('an unreleased watchlisted film shows under Upcoming @signed-in', async ({ page, browser }) => {
   try {
     await launch(page);
-    await openSearchResult(page, TITLE);
+    await openDetailAndAwaitState(page, () => openSearchResult(page, TITLE));
     const box = watchlistBox(page);
     await expect(box, `"${TITLE}" must not be on the watchlist before the test`).not.toBeChecked();
     await tapAndAwaitTmdb(page, box, TMDB_WRITE.favoriteOrWatchlist);

@@ -14,6 +14,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeCustomLis
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeListsRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkCustomListStore
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkOnlyCustomListRepositoryImpl
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkPagingInvalidator
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.Movie
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlin.test.BeforeTest
@@ -73,7 +74,12 @@ class ListDetailScreenUiTest {
                     listId = ListDetailScreenUiTestConstant.LIST_ID,
                     sessionId = ListDetailScreenUiTestConstant.SESSION_ID,
                     listsRepository = fakeListsRepository,
-                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, NetworkCustomListStore()),
+                    customListRepository =
+                        NetworkOnlyCustomListRepositoryImpl(
+                            fakeListsRepository,
+                            NetworkCustomListStore(),
+                            NetworkPagingInvalidator(),
+                        ),
                 )
 
             setContent {
