@@ -12,6 +12,8 @@ import androidx.compose.ui.test.waitUntilExactlyOneExists
 import com.ajinkyabadve.kmmmywatchlist.features.account.model.TmdbListDetail
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeCustomListRepository
 import com.ajinkyabadve.kmmmywatchlist.features.account.repository.FakeListsRepository
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkCustomListStore
+import com.ajinkyabadve.kmmmywatchlist.features.account.repository.NetworkOnlyCustomListRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.Movie
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlin.test.BeforeTest
@@ -21,6 +23,9 @@ import kotlin.test.assertTrue
 private object ListDetailScreenUiTestConstant {
     const val LIST_ID = 5861L
     const val SESSION_ID = "session_abc"
+    const val WEB_LIST_NAME = "Watch on web"
+    const val WEB_MOVIE_ID = 27205
+    const val WEB_MOVIE_TITLE = "Inception"
 }
 
 @OptIn(ExperimentalTestApi::class, ExperimentalCoroutinesApi::class)
@@ -41,6 +46,49 @@ class ListDetailScreenUiTest {
             listsRepository = fakeListsRepository,
             customListRepository = fakeCustomListRepository,
         )
+
+    /**
+     * Web's repository after a page reload: its in-memory list index is empty (only a full sync
+     * fills it), and the detail screen used to wait for the list to appear there - a spinner that
+     * never ended. Opening a list must show it from its own details.
+     */
+    @Test
+    fun testNetworkOnlyRepository_withEmptyIndex_showsTheList() =
+        runComposeUiTest {
+            fakeListsRepository.listDetailsResult =
+                Result.success(
+                    TmdbListDetail(
+                        name = ListDetailScreenUiTestConstant.WEB_LIST_NAME,
+                        items =
+                            listOf(
+                                Movie(
+                                    id = ListDetailScreenUiTestConstant.WEB_MOVIE_ID,
+                                    title = ListDetailScreenUiTestConstant.WEB_MOVIE_TITLE,
+                                ),
+                            ),
+                    ),
+                )
+            val viewModel =
+                ListDetailScreenModel(
+                    listId = ListDetailScreenUiTestConstant.LIST_ID,
+                    sessionId = ListDetailScreenUiTestConstant.SESSION_ID,
+                    listsRepository = fakeListsRepository,
+                    customListRepository = NetworkOnlyCustomListRepositoryImpl(fakeListsRepository, NetworkCustomListStore()),
+                )
+
+            setContent {
+                ListDetailScreen(
+                    listId = ListDetailScreenUiTestConstant.LIST_ID,
+                    sessionId = ListDetailScreenUiTestConstant.SESSION_ID,
+                    onBackClicked = {},
+                    onMovieClicked = {},
+                    viewModel = viewModel,
+                )
+            }
+
+            waitUntilExactlyOneExists(hasText(ListDetailScreenUiTestConstant.WEB_MOVIE_TITLE))
+            onNodeWithText(ListDetailScreenUiTestConstant.WEB_LIST_NAME).assertIsDisplayed()
+        }
 
     @Test
     fun testRendersListNameAndItems() =
