@@ -34,7 +34,6 @@ appId: ${APP_ID}
 - takeScreenshot: ${THEME}-05-person-detail
 - runFlow: ../subflows/go-back.yaml
 - runFlow: ../subflows/go-back.yaml
-- runFlow: ../subflows/hide-keyboard.yaml
 - waitForAnimationToEnd
 - takeScreenshot: ${THEME}-06-search
 - runFlow: ../subflows/go-back.yaml
