@@ -10,6 +10,7 @@ import com.ajinkyabadve.kmmmywatchlist.network.HttpExceptionsTestFactory
 import com.ajinkyabadve.kmmmywatchlist.network.exception.HttpExceptions
 import io.ktor.http.HttpStatusCode
 import io.ktor.utils.io.errors.IOException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -121,6 +122,54 @@ class MediaActionsStateTest {
     @Test
     fun testLoadClearsLoadingOnFailure() =
         runTest(testDispatcher) {
+            fakeAccountMediaRepository.accountStatesResult = Result.failure(IOException("Mock network failure"))
+            val mediaActionsState = state()
+
+            mediaActionsState.load(MediaActionsStateTestConstant.SESSION_ID)
+
+            assertFalse(mediaActionsState.uiState.value.isLoading)
+        }
+
+    /**
+     * Web keeps no local record: until TMDB answers, the icons stay a loading placeholder rather
+     * than showing "off" for a title that is in your favorites (a tap then set the wrong state).
+     */
+    @Test
+    fun testNoLocalRecordStaysLoadingUntilAccountStatesAnswers() =
+        runTest(testDispatcher) {
+            fakeTrackedMediaRepository.hasNoLocalRecord = true
+            val answer = CompletableDeferred<Unit>()
+            fakeAccountMediaRepository.accountStatesGate = answer
+            fakeAccountMediaRepository.accountStatesResult = Result.success(AccountStates(favorite = true, watchlist = true))
+            val mediaActionsState = state()
+
+            mediaActionsState.load(MediaActionsStateTestConstant.SESSION_ID)
+            assertTrue(mediaActionsState.uiState.value.isLoading)
+
+            answer.complete(Unit)
+            assertFalse(mediaActionsState.uiState.value.isLoading)
+            assertTrue(mediaActionsState.uiState.value.isFavorite)
+            assertTrue(mediaActionsState.uiState.value.isInWatchlist)
+        }
+
+    /** A device that does keep a record shows it - even "in no list" - before TMDB answers. */
+    @Test
+    fun testLocalRecordShowsBeforeAccountStatesAnswers() =
+        runTest(testDispatcher) {
+            fakeAccountMediaRepository.accountStatesGate = CompletableDeferred()
+            val mediaActionsState = state()
+
+            mediaActionsState.load(MediaActionsStateTestConstant.SESSION_ID)
+
+            assertFalse(mediaActionsState.uiState.value.isLoading)
+            assertFalse(mediaActionsState.uiState.value.isFavorite)
+        }
+
+    /** No local record and TMDB unreachable: the placeholder still clears instead of spinning forever. */
+    @Test
+    fun testNoLocalRecordClearsLoadingWhenAccountStatesFails() =
+        runTest(testDispatcher) {
+            fakeTrackedMediaRepository.hasNoLocalRecord = true
             fakeAccountMediaRepository.accountStatesResult = Result.failure(IOException("Mock network failure"))
             val mediaActionsState = state()
 

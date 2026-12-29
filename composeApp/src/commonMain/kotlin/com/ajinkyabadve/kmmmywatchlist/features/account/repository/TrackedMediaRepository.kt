@@ -154,12 +154,14 @@ interface TrackedMediaRepository {
     /**
      * The lists [id]/[mediaType] is in on this device - rows hidden by a pending removal excluded,
      * offline additions included. The detail screen's favorite/watchlist icons show this before
-     * TMDB's `account_states` answers, and instead of it when offline.
+     * TMDB's `account_states` answers, and instead of it when offline. `null` when this device keeps
+     * no record to answer from (web): the icons then stay a loading placeholder until TMDB answers,
+     * rather than showing "off" for a title that may well be in your lists.
      */
     suspend fun trackedCategories(
         id: Int,
         mediaType: String,
-    ): Set<AccountMediaCategory>
+    ): Set<AccountMediaCategory>?
 
     /** Hard-deletes a row [markPendingDelete] queued, once its removal is confirmed with TMDB. */
     suspend fun confirmDelete(
@@ -404,7 +406,7 @@ internal class SqliteTrackedMediaRepositoryImpl(
     override suspend fun trackedCategories(
         id: Int,
         mediaType: String,
-    ): Set<AccountMediaCategory> {
+    ): Set<AccountMediaCategory>? {
         val stored =
             databaseProvider()
                 .myDatabaseQueries

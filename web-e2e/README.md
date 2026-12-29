@@ -22,6 +22,7 @@ test checks the web version of the same thing.
 | `11-dynamic-color.spec.ts` | 11 | Wallpaper colours are Android 12+ only: on web, as on iOS, the row is absent |
 | `12-release-reminder-hero.spec.ts` | 12 | `@signed-in`: an unreleased title's hero has Favorite, Watchlist, Add to list. Reminders are mobile only, so no "Remind me" on web |
 | `13-signed-in-upcoming.spec.ts` | none (web only) | `@signed-in`, writes and undoes: watchlists "The Batman: Part II" (unreleased) and finds it under My Fav > Upcoming, which was always empty on web |
+| `14-signed-in-detail-state-loading.spec.ts` | none (web only) | `@signed-in`, read-only: holds TMDB's `account_states` answer back and checks a title page offers no Favorite/Watchlist box until it arrives (they used to show unchecked meanwhile) |
 | `mouse-drag-rows.spec.ts` | `mouse-drag-rows.sh` | GitHub #33: a mouse drag moves the cast row without opening the person, and Shift + wheel moves it too (adb can't send that) |
 
 07-09 and 13 write to the real TMDB account like the Maestro flows: "Inception" and "Breaking Bad"
@@ -89,7 +90,7 @@ elements are found by role and accessible name (`contentDescription` or text), l
 - `tap()` waits for the node's position to settle first: after a scroll the mirrored node can
   trail for a moment, and a click then hits whatever is at the old position.
 - Open a title's page with `openDetailAndAwaitState()` before reading or tapping its Favorite /
-  Watchlist boxes: on web they read unchecked until TMDB's `account_states` answers (KNOWN_BUGS.md).
+  Watchlist boxes: on web they appear only once TMDB's `account_states` answers (test 14).
 - `tap()` clicks the middle of the part of a node that is on screen - a card half below the
   window's edge has its centre off screen.
 - After switching My Fav tabs use `openAccountList()`: the old tab's items stay in the page until

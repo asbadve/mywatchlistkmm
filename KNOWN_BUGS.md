@@ -76,15 +76,3 @@ the tap avoids it; `web-e2e`'s `typeInto` does, and retypes if the field doesn't
 of the tap - fast typists, or a barcode/password manager filling the field).
 **Next step:** try a password manager or a fast paste into the New list name field; if it
 reproduces, look at how Compose web hands focus to its hidden input.
-
-## Web: a detail page shows Favorite/Watchlist off until TMDB answers
-**What you see:** on web, open a title that is in your Favorites: for a moment (until TMDB's
-`account_states` answers, typically under half a second) both checkboxes show unchecked. Tapping
-one in that moment favorites a title that already is (harmless on TMDB, but the box then shows
-the wrong state). Phones and desktop show the saved state at once from their database.
-Found 2026-12-29 by `web-e2e` (tests 07/08 read the boxes too early; `openDetailAndAwaitState`
-now waits).
-**Cause:** `MediaActionsState.load` shows `trackedCategories` first, which is always empty on web
-(no local table), and enables the buttons before `account_states` returns.
-**Next step:** on web, keep the buttons in their loading state until `account_states` answers
-(or answer `trackedCategories` from the account lists the Upcoming mirror already fetches).
