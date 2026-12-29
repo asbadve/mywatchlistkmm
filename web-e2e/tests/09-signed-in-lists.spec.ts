@@ -2,7 +2,7 @@
 // screen, see it in the list, remove it and delete the list. Writes to the real TMDB account and
 // undoes its own changes - there must be no list with that name beforehand.
 import { type Browser, expect, type Locator, type Page, test } from '@playwright/test';
-import { AUTH_FILE, expectNotInList, goBack, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, typeInto } from './app';
+import { expectNotInList, goBack, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, typeInto, signedInState } from './app';
 
 const LIST_NAME = 'Maestro test list';
 const MOVIE = 'Inception';
@@ -14,7 +14,7 @@ const CLEANUP_ATTEMPTS = 3;
  *  in a bad state can't stop the cleanup. */
 async function deleteLeftoverList(browser: Browser): Promise<void> {
   for (let attempt = 1; attempt <= CLEANUP_ATTEMPTS; attempt++) {
-    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, storageState: AUTH_FILE });
+    const context = await browser.newContext({ baseURL: test.info().project.use.baseURL, storageState: signedInState(test.info().project.use.baseURL) });
     try {
       const page = await context.newPage();
       await launch(page);

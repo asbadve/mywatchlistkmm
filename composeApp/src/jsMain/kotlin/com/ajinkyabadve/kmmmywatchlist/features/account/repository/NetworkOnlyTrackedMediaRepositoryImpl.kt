@@ -28,10 +28,14 @@ private object NetworkOnlyTrackedMediaConstant {
  * local mirror behind it - so there's nothing for [markPendingDelete]/[clearPendingDelete]/
  * [trackLocally]/[confirmDelete]/[updatePollState] to update either; they're no-ops here. So are
  * [queueOfflineToggle]/[clearQueuedToggle]/[observeQueuedToggles]/[sendQueuedToggles]: nothing persists across a page load to hold a queue.
+ * My Fav's Upcoming tab reads [observeUpcoming]/[observeTrackedTvShows] from a [NetworkTrackedMediaMirror]
+ * that [refreshAll] fills - an in-memory copy of the account lists, refetched each time the tab opens.
  */
 internal class NetworkOnlyTrackedMediaRepositoryImpl(
     private val accountMediaRepository: AccountMediaRepository,
 ) : TrackedMediaRepository {
+    private val mirror = NetworkTrackedMediaMirror(accountMediaRepository)
+
     override fun pagedFlow(
         category: AccountMediaCategory,
         mediaType: SearchMediaType,
@@ -132,17 +136,16 @@ internal class NetworkOnlyTrackedMediaRepositoryImpl(
         sessionId: String,
     ): Boolean = true
 
-    // No local table to enumerate on web - same reasoning as trackedTvForPolling above.
-    override fun observeUpcoming(): Flow<List<UpcomingMediaItem>> = flowOf(emptyList())
+    // Upcoming tab: from the in-memory copy [refreshAll] fetches. These used to return empty lists
+    // for want of a local table, which left the tab always empty on web.
+    override fun observeUpcoming(): Flow<List<UpcomingMediaItem>> = mirror.upcomingMovies
 
-    // No local table to enumerate on web - same reasoning as trackedTvForPolling above.
-    override fun observeTrackedTvShows(): Flow<List<TrackedTvShowSummary>> = flowOf(emptyList())
+    override fun observeTrackedTvShows(): Flow<List<TrackedTvShowSummary>> = mirror.trackedTvShows
 
-    // No local table to refresh into on the web target.
     override suspend fun refreshAll(
         accountId: Long,
         sessionId: String,
-    ) = Unit
+    ) = mirror.refresh(accountId, sessionId)
 
     private suspend fun fetchPage(
         category: AccountMediaCategory,

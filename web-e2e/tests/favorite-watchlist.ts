@@ -3,7 +3,7 @@
 // gone. Writes to the real TMDB account - [title] must be in neither list beforehand; a failed run
 // undoes what it set.
 import { type Browser, expect, type Page } from '@playwright/test';
-import { AUTH_FILE, dismissNotificationPrompt, expectNotInList, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE } from './app';
+import { dismissNotificationPrompt, expectNotInList, launch, navTab, openAccountList, openSearchResult, scrollUntilAttached, tap, tapAndAwaitTmdb, TMDB_WRITE, signedInState } from './app';
 
 const LISTS = ['Favorites', 'Watchlist'];
 const CHECKBOXES = ['Favorite', 'Watchlist'];
@@ -30,7 +30,7 @@ async function setBoth(page: Page, title: string, on: boolean): Promise<void> {
 
 /** A fresh browser context: shows what TMDB really has, with nothing left over from this page. */
 async function withFreshPage<T>(browser: Browser, baseURL: string | undefined, body: (page: Page) => Promise<T>): Promise<T> {
-  const context = await browser.newContext({ baseURL, storageState: AUTH_FILE });
+  const context = await browser.newContext({ baseURL, storageState: signedInState(baseURL) });
   try {
     return await body(await context.newPage());
   } finally {

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from '@playwright/test';
 import { existsSync } from 'node:fs';
-import { AUTH_FILE } from './tests/app';
+import { AUTH_FILE, signedInState } from './tests/app';
 
 // The web app's address. The default matches `jsBrowserDevelopmentRun`; webpack moves to the next
 // free port when 8080 is taken, so pass the one it printed: WEB_URL=http://localhost:8081 npm test
@@ -36,7 +36,7 @@ export default defineConfig({
   projects: [
     { name: 'signed-out', testMatch: /\.spec\.ts$/, grepInvert: /@signed-in/ },
     // Only when a sign-in has been saved (npm run sign-in); otherwise the signed-in tests are skipped.
-    ...(SIGNED_IN ? [{ name: 'signed-in', testMatch: /\.spec\.ts$/, grep: /@signed-in/, use: { storageState: AUTH_FILE } }] : []),
+    ...(SIGNED_IN ? [{ name: 'signed-in', testMatch: /\.spec\.ts$/, grep: /@signed-in/, use: { storageState: signedInState(WEB_URL) } }] : []),
     ...(SIGN_IN ? [{ name: 'sign-in', testMatch: /sign-in\.setup\.ts/, timeout: 10 * 60_000 }] : []),
   ],
 });
