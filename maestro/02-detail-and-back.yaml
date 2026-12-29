@@ -15,9 +15,8 @@ appId: ${APP_ID}
     timeout: 15000
 - assertVisible: "Overview"
 - runFlow: subflows/go-back.yaml
-# Back on the search screen the field regains focus and the keyboard opens again; the next
-# back would only close it.
-- runFlow: subflows/hide-keyboard.yaml
+# Back on the search screen: one back must leave search - the field used to regain focus and
+# reopen the keyboard, so this back only closed it (KNOWN_BUGS.md, fixed 2026-12-29).
 - runFlow: subflows/go-back.yaml
 - assertVisible: "Trending Movies"
 - runFlow:
@@ -29,8 +28,7 @@ appId: ${APP_ID}
     direction: DOWN
     timeout: 15000
 - runFlow: subflows/go-back.yaml
-# Back on the search screen the field regains focus and the keyboard opens again; the next
-# back would only close it.
-- runFlow: subflows/hide-keyboard.yaml
+# Back on the search screen: one back must leave search - the field used to regain focus and
+# reopen the keyboard, so this back only closed it (KNOWN_BUGS.md, fixed 2026-12-29).
 - runFlow: subflows/go-back.yaml
 - assertVisible: "Trending Movies"

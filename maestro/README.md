@@ -136,8 +136,6 @@ need `--udid` and an iOS `appId`, and `back` has no iOS equivalent.
   `selected: true` + `containsDescendants: [text: ...]`, not `text` + `selected`.
 - On wide layouts the detail screen's "Overview" is below the fold - `scrollUntilVisible` it
   rather than `extendedWaitUntil`, and don't assert the title afterwards (it has scrolled off).
-- Going back from a detail screen to search re-focuses the search field and opens the keyboard,
-  so the next system back only closes it - hence `hideKeyboard` before that back.
 - A real account's Favorites/Watchlist/Lists are long and new items don't land on the first
   screen: check presence with `scrollUntilVisible`, absence with `subflows/assert-not-in-list.yaml`
   (checks every screen while scrolling down) - a plain `assertNotVisible` only sees one screen.

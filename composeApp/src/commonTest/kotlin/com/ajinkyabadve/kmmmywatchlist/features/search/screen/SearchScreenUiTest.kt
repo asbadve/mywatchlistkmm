@@ -1,8 +1,14 @@
 package com.ajinkyabadve.kmmmywatchlist.features.search.screen
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -172,6 +178,44 @@ class SearchScreenUiTest {
             assertEquals("matrix reloaded", viewModel.query)
         }
 
+    /** Opening search puts the caret in the field straight away, so the keyboard comes up. */
+    @Test
+    fun testOpeningSearchFocusesTheField() =
+        runComposeUiTest {
+            setContent { SearchScreen(viewModel = modelWith(mixedResults)) }
+
+            onNodeWithText(SEARCH_FIELD_PLACEHOLDER).assertIsFocused()
+        }
+
+    /**
+     * Back from a result: the screen leaves composition when a detail screen opens and comes back
+     * with its saved state, as Navigation 3's saveable-state decorator does. The field must not
+     * grab focus again - it used to, reopening the keyboard over the results being browsed.
+     */
+    @Test
+    fun testReturningFromAResultDoesNotRefocusTheField() =
+        runComposeUiTest {
+            val viewModel = modelWith(mixedResults)
+            var isSearchShown by mutableStateOf(true)
+            setContent {
+                val saveableStateHolder = rememberSaveableStateHolder()
+                if (isSearchShown) {
+                    saveableStateHolder.SaveableStateProvider(SEARCH_ENTRY_KEY) {
+                        SearchScreen(viewModel = viewModel)
+                    }
+                }
+            }
+            onNodeWithText(SEARCH_FIELD_PLACEHOLDER).performTextInput(QUERY)
+            waitForIdle()
+
+            isSearchShown = false // a result's detail screen is open
+            waitForIdle()
+            isSearchShown = true // and Back brings the results back
+            waitForIdle()
+
+            onNodeWithText(QUERY).assertIsNotFocused()
+        }
+
     @Test
     fun testBackButtonInvokesCallback() =
         runComposeUiTest {
@@ -197,4 +241,11 @@ class SearchScreenUiTest {
 
             onNodeWithText("No results for “zzzzzzzz”.").assertIsDisplayed()
         }
+
+    private companion object {
+        // Value of Res.string.search_field_hint - the field's placeholder text.
+        const val SEARCH_FIELD_PLACEHOLDER = "Search movies, TV shows, people"
+        const val SEARCH_ENTRY_KEY = "search"
+        const val QUERY = "matrix"
+    }
 }

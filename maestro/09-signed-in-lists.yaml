@@ -51,7 +51,6 @@ env:
 - waitForAnimationToEnd
 - tapOn: "Cancel"
 - runFlow: subflows/go-back.yaml
-- runFlow: subflows/hide-keyboard.yaml
 - runFlow: subflows/go-back.yaml
 # The movie is in the list; remove it, then delete the list.
 - tapOn: "My Fav"

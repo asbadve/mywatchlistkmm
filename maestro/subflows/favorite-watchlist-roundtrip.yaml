@@ -16,7 +16,6 @@ appId: ${APP_ID}
 - tapOn: "Watchlist"
 - runFlow: dismiss-notification-prompt.yaml
 - runFlow: go-back.yaml
-- runFlow: hide-keyboard.yaml
 - runFlow: go-back.yaml
 - tapOn: "My Fav"
 - tapOn: "Favorites"

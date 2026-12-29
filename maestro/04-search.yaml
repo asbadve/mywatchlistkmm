@@ -13,7 +13,6 @@ appId: ${APP_ID}
     direction: DOWN
     timeout: 15000
 - runFlow: subflows/go-back.yaml
-- runFlow: subflows/hide-keyboard.yaml
 # The search screen: its filter chips and the results are back, the detail screen is gone.
 - assertNotVisible: "Overview"
 - assertVisible: "People"

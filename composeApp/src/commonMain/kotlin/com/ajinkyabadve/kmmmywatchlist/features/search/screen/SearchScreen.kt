@@ -30,6 +30,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -90,8 +91,18 @@ fun SearchScreen(
 
     // The whole point of pushing a dedicated screen on search-box tap: the caret is already in the
     // field (and the soft keyboard already up) so the user types straight away.
+    // Only on the first entry, though: opening a result takes this screen out of composition and
+    // Back brings it back, which re-ran this effect and reopened the keyboard over the results you
+    // were browsing (so leaving search took three backs). rememberSaveable lives as long as this
+    // back-stack entry (rememberSaveableStateHolderNavEntryDecorator), so a new search still
+    // focuses. There is no "focus on first appearance" in Compose itself - FocusRequester +
+    // LaunchedEffect is the documented way - so the once-only part is this flag.
+    var hasRequestedInitialFocus by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+        if (!hasRequestedInitialFocus) {
+            focusRequester.requestFocus()
+            hasRequestedInitialFocus = true
+        }
     }
 
     val shouldPaginate =
