@@ -341,7 +341,8 @@
     <string name="settings_trending_auto_scroll_description">Automatically advance trending movies, TV shows, and people</string>
 
     <!-- Privacy consent -->
-    <string name="tmdb_attribution_notice">This product uses the TMDB API but is not endorsed or certified by TMDB.</string>
+    <string name="tmdb_attribution_notice">This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.</string>
+    <string name="tmdb_logo_content_description">TMDB logo</string>
     <string name="privacy_consent_title">Privacy Policy</string>
     <string name="privacy_consent_intro">Before you continue, please review how MyWatchList handles your data.</string>
     <string name="privacy_consent_point_account">Signing in with TMDB lets the app read and write your favorites, watchlist, and lists on your behalf.</string>

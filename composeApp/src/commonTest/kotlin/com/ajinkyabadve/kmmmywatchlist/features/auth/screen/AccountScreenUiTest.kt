@@ -57,6 +57,25 @@ class AccountScreenUiTest {
             onNodeWithText("Log in with TMDB").assertIsDisplayed()
         }
 
+    /** Signed out too, the settings end with TMDB's logo and its required notice. */
+    @Test
+    fun testLoggedOutSettingsEndWithTheTmdbAttribution() =
+        runComposeUiTest {
+            val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
+            setContent {
+                AccountScreen(
+                    isDialogPresentation = false,
+                    onBackClicked = {},
+                    webAuthLauncher = fakeWebAuthLauncher,
+                    accountScreenModel = fixture.screenModel,
+                    screenModel = screenModel,
+                )
+            }
+
+            onNodeWithContentDescription(TMDB_LOGO_CONTENT_DESCRIPTION).performScrollTo().assertIsDisplayed()
+            onNodeWithText(TMDB_NOTICE).performScrollTo().assertIsDisplayed()
+        }
+
     @Test
     fun testLoggedOutDialogShowsCloseAndSignInCard() =
         runComposeUiTest {
@@ -570,6 +589,11 @@ class AccountScreenUiTest {
         const val PENDING_REMINDERS_EMPTY = "Nothing scheduled"
         const val CLOSE_ACTION = "Close"
         const val TEST_REMINDER_SCHEDULED_PREFIX = "Test reminder scheduled for"
+
+        // Values of Res.string.tmdb_logo_content_description and Res.string.tmdb_attribution_notice.
+        const val TMDB_LOGO_CONTENT_DESCRIPTION = "TMDB logo"
+        const val TMDB_NOTICE =
+            "This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
     }
 }
 

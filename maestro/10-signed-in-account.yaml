@@ -1,5 +1,5 @@
 # Signed in: the avatar button carries the TMDB username, and the Account dialog shows the
-# signed-in profile with a "Log out" row. It does not tap "Log out" - that would end the session
+# signed-in profile with a "Log out" row, then TMDB's logo and notice. It does not tap "Log out" - that would end the session
 # the other signed-in flows need.
 #   maestro test -e TMDB_USERNAME=<username> maestro/10-signed-in-account.yaml
 appId: ${APP_ID}
@@ -16,6 +16,12 @@ tags:
     element: "Log out"
     direction: DOWN
     timeout: 45000
+# TMDB attribution (API Terms of Use, Paragraph 3): signed in too, the logo and notice end the list.
+- scrollUntilVisible:
+    element: "This application uses TMDB and the TMDB APIs.*"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "TMDB logo"
 - runFlow: subflows/close-account-screen.yaml
 - assertNotVisible: "Region"
 - assertVisible: "Trending Movies"

@@ -101,11 +101,16 @@ Lessons from v1.2.0 (2026-10-05):
 - **Listing copy** (title, short/full description) lives in `docs/play-store-listing.md`
   (gitignored, local-only reference - same pattern as this project's other `docs/*.html`/`.md`
   planning files). Keep it in sync with the feature list in `future_features_checklist.md`.
-- **TMDB attribution - required, not optional.** TMDB's API Terms of Use require the notice
-  *"This product uses the TMDB API but is not endorsed or certified by TMDB."* to appear (a) in
-  the store listing description and (b) somewhere in the app itself (their attribution logo or
-  the same text). **Done 2026-09-12**: `AccountScreen`'s settings list ends with the exact
-  required sentence plus a "Privacy Policy" row.
+- **TMDB attribution - required, not optional.** TMDB's API Terms of Use (Paragraph 3, updated
+  2023-10-20) require the notice *"This application uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."*
+  "prominently in or on" the app, and the TMDB logo
+  (https://www.themoviedb.org/about/logos-attribution), less prominent than the app's own
+  branding. Keep the same sentence in the store listing description and the privacy policy.
+  **In the app** (2026-12-29): `AccountScreen`'s settings list ends with `TmdbAttribution` -
+  TMDB's official short logo (`tmdb_logo_short.xml`, converted path-for-path from their SVG) and
+  that sentence (`Res.string.tmdb_attribution_notice`). The hosted `privacy-policy.html` carries
+  it too (2026-12-29); paste the updated listing description (`docs/play-store-listing.md`) into
+  Play Console with the next release.
 - **Privacy policy** - Play Console requires a URL, and it must be one the in-app consent gate
   (below) can actually load. **Hosted on GitHub Pages** (`gh-pages` branch, `privacy-policy.html`
   - a standalone static page, no framework dependency): https://asbadve.github.io/mywatchlistkmm/privacy-policy.html.

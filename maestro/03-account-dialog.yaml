@@ -1,4 +1,5 @@
-# The Account screen opens, shows its settings rows, and closes (its own button and system back).
+# The Account screen opens, shows its settings rows, ends with TMDB's logo and required notice, and
+# closes (its own button and system back).
 # Phones show it full screen with a "Back" arrow, wider windows as a dialog with "Close".
 # Signed out only: signed in, the avatar button is labelled with the TMDB username (see flow 07).
 # XML journey: journeys/03-account-dialog.xml
@@ -14,6 +15,12 @@ tags:
     element: "Autoscroll trending carousels"
     direction: DOWN
     timeout: 10000
+# TMDB attribution (API Terms of Use, Paragraph 3): the logo and the notice end the settings.
+- scrollUntilVisible:
+    element: "This application uses TMDB and the TMDB APIs.*"
+    direction: DOWN
+    timeout: 10000
+- assertVisible: "TMDB logo"
 - runFlow: subflows/close-account-screen.yaml
 - assertNotVisible: "Region"
 - assertVisible: "Trending Movies"
