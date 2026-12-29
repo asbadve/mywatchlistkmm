@@ -1364,3 +1364,60 @@ the Maestro flows unchanged; this item is the follow-on the user asked to keep o
 - `AppBarWithSearch`/`ExpandedFullScreenSearchBar` are `@ExperimentalMaterial3Api`.
 - Tablets: the Search screen currently gets the list-detail split; the expanded search bar is an
   overlay, so results-plus-detail side by side needs its own design.
+
+---
+
+## 29. TMDB Logo and Attribution Per TMDB's Logo Guidelines (queued 2026-12-29)
+**Goal**: attribute TMDB the way https://www.themoviedb.org/about/logos-attribution and the API
+Terms of Use (https://www.themoviedb.org/api-terms-of-use, Paragraph 3 - updated 2023-10-20) ask:
+the official TMDB logo plus the current notice, shown prominently in the app. Attribution is a
+condition of the API licence (Terms, Paragraph 1.B), not a nice-to-have.
+
+### What the app has today
+- Text only: `Res.string.tmdb_attribution_notice` - "This product uses the TMDB API but is not
+  endorsed or certified by TMDB." - at the end of `AccountScreen`'s settings list and in
+  `PrivacyPolicySummaryContent` (release-process skill: "Done 2026-09-12").
+- **No TMDB logo anywhere**, though the Terms say "You must use the TMDB logo to identify Your use
+  of TMDB".
+- The notice wording is older than the current Terms.
+
+### What TMDB requires (read 2026-12-29)
+- **Notice**, placed "prominently in or on Your Application": "This [website, program, service,
+  application, product] uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise
+  approved by TMDB." (pick one of the bracketed words - "application" or "product").
+- **Logo**: one of the five official SVGs on the logos page (primary full / short / long, alt
+  long / short - all blue). It "must be less prominent than the logos or marks that primarily
+  describe or identify Your Application", and must not imply endorsement.
+- **Brand colours** (if anything around the logo is styled to match): primary dark blue `#0d253f`,
+  secondary light blue `#01b4e4`, tertiary light green `#90cea1`.
+- The pages give no size or placement rules beyond "prominently" and "less prominent than your
+  own branding".
+
+### Relevant OAS endpoints
+None - presentation only.
+
+### Implementation Checklist
+- [x] Official logo: TMDB's "Alt short" SVG converted path-for-path to
+  `composeResources/drawable/tmdb_logo_short.xml` (same path data, gradient stops and coordinates -
+  Compose resources can't load SVG on Android; CMP 1.13's vector parser handles `aapt:attr`
+  gradients). Renders on Android, iOS, web and desktop.
+- [x] Variant and themes: the short logo, 16dp high (TMDB requires it less prominent than the app's
+  own branding); its gradient reads on both themes, so no backing surface or recolour was needed
+  (checked dark and light on Android).
+- [x] `tmdb_attribution_notice` updated to the current Terms wording ("This application uses TMDB
+  and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB.").
+- [x] Placement: `core/ui/attribution/TmdbAttribution` (logo + notice) ends `SettingsList` - shown
+  signed in and signed out. The privacy-policy summary picks up the new wording from the same
+  string. (JustWatch's credit stays on the detail screens, where its data shows.)
+- [x] Logo content description in `strings.xml` (`tmdb_logo_content_description`).
+- [x] `docs/play-store-listing.md` (local) and the release-process skill updated.
+- [ ] Hosted `privacy-policy.html` (`gh-pages` branch) still has the old sentence - update it.
+- [ ] Paste the updated listing description into Play Console with the next release.
+- [x] Tests: `TmdbAttributionUiTest` (logo + exact notice; logo keeps TMDB's proportions) and
+  `AccountScreenUiTest.testLoggedOutSettingsEndWithTheTmdbAttribution`; Maestro flows 03 and 10
+  and their web-e2e mirrors assert the logo and notice.
+
+### Open questions
+- Is the logo required on every screen showing TMDB data, or is one prominent placement enough?
+  The pages don't say - one clear placement plus the notice is the usual reading; check TMDB's
+  forum/FAQ before shipping if unsure.

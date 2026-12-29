@@ -4,11 +4,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.ajinkyabadve.kmmmywatchlist.core.format.toRegionFlagEmoji
+import com.ajinkyabadve.kmmmywatchlist.core.ui.attribution.TmdbAttribution
 import com.ajinkyabadve.kmmmywatchlist.design.settings.SettingsGroup
 import com.ajinkyabadve.kmmmywatchlist.design.settings.SettingsGroupRow
 import com.ajinkyabadve.kmmmywatchlist.design.settings.SettingsRow
@@ -56,7 +56,6 @@ import mywatchlist.composeapp.generated.resources.settings_restricted_mode_descr
 import mywatchlist.composeapp.generated.resources.settings_restricted_mode_label
 import mywatchlist.composeapp.generated.resources.settings_trending_auto_scroll_description
 import mywatchlist.composeapp.generated.resources.settings_trending_auto_scroll_label
-import mywatchlist.composeapp.generated.resources.tmdb_attribution_notice
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -226,12 +225,7 @@ internal fun SettingsList(
                     }
                 },
         )
-        Text(
-            text = stringResource(Res.string.tmdb_attribution_notice),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp),
-        )
+        TmdbAttribution(modifier = Modifier.padding(horizontal = 32.dp, vertical = 16.dp))
     }
 }
 
