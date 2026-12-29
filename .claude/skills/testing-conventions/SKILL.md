@@ -27,6 +27,10 @@ From 2026-07-27 onward, any new feature implementation must add:
    Android and iOS. Where Maestro can't produce the input (mouse, hardware keyboard), add a script
    under `maestro/` that drives it through `adb` instead, and say in its header and the README what
    it can't check.
+5. **Web** (from 2026-12-28): Maestro can't drive the JS build, so `web-e2e/` holds the same
+   flows as Playwright tests. A feature or defect that shows on web adds or extends one there too
+   (`web-e2e/README.md`, "Adding a test"), run with `npm test` (and signed in when it needs an
+   account) before it's done.
 
 This is the same tier as ktlint-clean and the exception/magic-string rules in
 [[code-conventions]] - not optional, not something to ask about per-feature.

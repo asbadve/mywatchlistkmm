@@ -1,0 +1,13 @@
+{
+  "name": "mywatchlist-web-e2e",
+  "private": true,
+  "description": "Playwright checks for the web (JS) build - the web counterpart of maestro/. See README.md.",
+  "scripts": {
+    "test": "playwright test",
+    "sign-in": "SIGN_IN=1 playwright test --project=sign-in --headed",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

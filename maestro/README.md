@@ -53,7 +53,8 @@ pass `WINDOW=compact|medium|expanded` (the app's own breakpoints, `core/WindowSi
 that need `WINDOW` fail fast without it.
 
 Desktop and web are not Maestro targets - Maestro can't drive the desktop (JVM) window or the
-JS build. See the run-app skill for Appium (desktop) and Playwright (web).
+JS build. Web has its own copy of these flows in `web-e2e/` (Playwright); see the run-app skill
+for Appium (desktop).
 
 ```bash
 export PATH="$PATH":"$HOME/.maestro/bin"

@@ -1,0 +1,5 @@
+node_modules/
+# The saved TMDB sign-in (npm run sign-in) - a live session, never commit it.
+.auth/
+test-results/
+playwright-report/
