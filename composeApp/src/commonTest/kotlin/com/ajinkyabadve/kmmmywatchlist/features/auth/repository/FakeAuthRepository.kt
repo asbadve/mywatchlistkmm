@@ -64,4 +64,14 @@ class FakeAuthRepository : AuthRepository {
         clearSession()
         _sessionExpiredEvent.tryEmit(Unit)
     }
+
+    var syncSessionBackupCalls = 0
+
+    /** What a previous device left in the backup: [syncSessionBackup] signs in with it when signed out. */
+    var sessionToRestore: UserSession? = null
+
+    override suspend fun syncSessionBackup() {
+        syncSessionBackupCalls++
+        if (_sessionState.value == null) sessionToRestore?.let(::saveSession)
+    }
 }

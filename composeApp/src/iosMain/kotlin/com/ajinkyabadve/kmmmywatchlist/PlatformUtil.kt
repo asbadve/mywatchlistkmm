@@ -26,6 +26,9 @@ private val defaultSettings: com.russhwolf.settings.Settings by lazy {
 
 actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
 
+// Only Android keeps the session apart (for its backup rules) - here it shares the one store.
+actual fun createAuthSettings(): com.russhwolf.settings.Settings = defaultSettings
+
 // This project has no TestFlight/App Store release pipeline yet - every iOS build today is a dev
 // build, so unlike Android there's no debuggable-flag equivalent worth wiring up.
 actual fun isDebugBuild(): Boolean = true

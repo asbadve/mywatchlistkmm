@@ -4,6 +4,14 @@ expect fun getPlatformName(): String
 
 expect fun createSettings(): com.russhwolf.settings.Settings
 
+/**
+ * Where the signed-in session is kept. Android: its own file, which the OS backup rules leave out -
+ * the session goes to a new phone through Restore Credentials instead (see `SessionBackup`), as
+ * Android's backup guide asks for sign-in tokens. Every other platform: the same store as
+ * [createSettings].
+ */
+expect fun createAuthSettings(): com.russhwolf.settings.Settings
+
 /** True only for a developer build (Android's debuggable flag; unconditionally true on iOS/
  *  desktop/JS, which this project has no separate release distribution pipeline for yet) - gates
  *  dev-only UI like AccountScreen's "Poll now" row so it can never reach a real release build. */

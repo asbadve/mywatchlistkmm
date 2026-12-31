@@ -17,6 +17,9 @@ private val defaultSettings: com.russhwolf.settings.Settings by lazy {
 
 actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
 
+// Only Android keeps the session apart (for its backup rules) - here it shares the one store.
+actual fun createAuthSettings(): com.russhwolf.settings.Settings = defaultSettings
+
 // This project has no separate web release/CDN pipeline yet - every JS build today is a dev build.
 actual fun isDebugBuild(): Boolean = true
 

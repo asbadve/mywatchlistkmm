@@ -16,7 +16,6 @@ import com.ajinkyabadve.kmmmywatchlist.core.auth.WebAuthLauncher
 import com.ajinkyabadve.kmmmywatchlist.core.file.FakeBackupFileLauncher
 import com.ajinkyabadve.kmmmywatchlist.core.notification.FakeNotificationPermissionRequester
 import com.ajinkyabadve.kmmmywatchlist.core.notification.LocalNotificationPermissionRequester
-import com.ajinkyabadve.kmmmywatchlist.features.auth.model.UserSession
 import com.ajinkyabadve.kmmmywatchlist.features.auth.repository.FakeAuthRepository
 import com.ajinkyabadve.kmmmywatchlist.features.backup.screen.BackupTestFixture
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,7 +52,7 @@ class AccountScreenUiTest {
             }
 
             onNodeWithContentDescription("Back").assertIsDisplayed()
-            onNodeWithText("Sign in to TMDB").assertIsDisplayed()
+            onNodeWithText(AccountScreenTestConstant.SIGN_IN_TITLE).assertIsDisplayed()
             onNodeWithText("Log in with TMDB").assertIsDisplayed()
         }
 
@@ -91,7 +90,7 @@ class AccountScreenUiTest {
             }
 
             onNodeWithContentDescription("Close").assertIsDisplayed()
-            onNodeWithText("Sign in to TMDB").assertIsDisplayed()
+            onNodeWithText(AccountScreenTestConstant.SIGN_IN_TITLE).assertIsDisplayed()
         }
 
     @Test
@@ -118,12 +117,7 @@ class AccountScreenUiTest {
     fun testLoggedInStateShowsProfileAndLogoutRow() =
         runComposeUiTest {
             val session =
-                UserSession(
-                    sessionId = "session_999",
-                    accountId = 99L,
-                    username = "jane_doe",
-                    name = "Jane Doe",
-                )
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
 
@@ -137,8 +131,8 @@ class AccountScreenUiTest {
                 )
             }
 
-            onNodeWithText("Welcome, Jane Doe!").assertIsDisplayed()
-            onNodeWithText("@jane_doe").assertIsDisplayed()
+            onNodeWithText(AccountScreenTestConstant.WELCOME).assertIsDisplayed()
+            onNodeWithText(AccountScreenTestConstant.USERNAME_HANDLE).assertIsDisplayed()
             onNodeWithText("Region").assertIsDisplayed()
             onNodeWithText("Default fallback region").assertIsDisplayed()
             onNodeWithText("Used for watch provider availability only").assertIsDisplayed()
@@ -153,7 +147,7 @@ class AccountScreenUiTest {
     fun testTogglingRestrictedModePersistsTheChange() =
         runComposeUiTest {
             val session =
-                UserSession(sessionId = "session_999", accountId = 99L, username = "jane_doe", name = "Jane Doe")
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
             fixture = AccountTestFixture(restrictedModeEnabled = true)
@@ -177,7 +171,7 @@ class AccountScreenUiTest {
     fun testTogglingTrendingAutoScrollPersists() =
         runComposeUiTest {
             val session =
-                UserSession(sessionId = "session_999", accountId = 99L, username = "jane_doe", name = "Jane Doe")
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
 
@@ -240,7 +234,7 @@ class AccountScreenUiTest {
     fun testTogglingEpisodeNotificationsOnRequestsPermissionAndPersists() =
         runComposeUiTest {
             val session =
-                UserSession(sessionId = "session_999", accountId = 99L, username = "jane_doe", name = "Jane Doe")
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
 
@@ -268,7 +262,7 @@ class AccountScreenUiTest {
             // isDebugBuild() is unconditionally true on desktop (no separate release pipeline
             // exists for this platform yet - see PlatformUtil.kt), so the row is always present here.
             val session =
-                UserSession(sessionId = "session_999", accountId = 99L, username = "jane_doe", name = "Jane Doe")
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
 
@@ -290,12 +284,7 @@ class AccountScreenUiTest {
         runComposeUiTest {
             var backClicked = false
             val session =
-                UserSession(
-                    sessionId = "session_999",
-                    accountId = 99L,
-                    username = "jane_doe",
-                    name = "Jane Doe",
-                )
+                AccountScreenTestConstant.SESSION
             fakeAuthRepository.saveSession(session)
             val screenModel = AuthScreenModel(authRepository = fakeAuthRepository)
 
@@ -315,7 +304,7 @@ class AccountScreenUiTest {
 
             assertTrue(backClicked)
             // The list is still scrolled down to where "Log out" was; the sign-in prompt is at the top.
-            onNodeWithText("Sign in to TMDB").performScrollTo().assertIsDisplayed()
+            onNodeWithText(AccountScreenTestConstant.SIGN_IN_TITLE).performScrollTo().assertIsDisplayed()
         }
 
     @Test

@@ -83,6 +83,25 @@ of `maestro test maestro/`: run it on its own, signed in or out.
 maestro/mouse-drag-rows.sh --device emulator-5554
 ```
 
+## Backup and restore (adb, Android only)
+
+Maestro can't run an OS backup or reinstall the app, so `backup-restore.sh` checks checklist item
+15's 3a and 3b with `bmgr`'s device-to-device test mode and reads the app's files with `run-as` (debug
+build, signed in to TMDB):
+- After a launch, the session is in its own `watchlist_auth.xml`, not `watchlist_settings.xml`, and
+  was backed up into a Restore Credentials key.
+- After a backup, uninstall and restoring reinstall, settings and the database are back and
+  `watchlist_auth.xml` is not.
+- The next launch signs in from the restore key. On a single device this is reported as a warning:
+  `bmgr` doesn't carry Play services' restore keys, so check that part with Android Studio's Backup
+  App Data / Restore App Data instead.
+
+It uninstalls the app, so it asks for `--yes` (sign-in survives only through the restore key):
+
+```bash
+maestro/backup-restore.sh --yes --device emulator-5554
+```
+
 ## Screenshots in light and dark
 
 `screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie and a person page, Search,
