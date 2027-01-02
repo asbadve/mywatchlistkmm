@@ -34,13 +34,11 @@
 # soon as the camera started. ML Kit creates its implementation by reflection from the internal
 # com.google.android.gms.internal.mlkit_* packages, and R8 full mode (AGP's default) keeps a class
 # without its no-arg constructor unless told to - the libraries' own consumer rules only cover
-# com.google.mlkit.*. barhopper is the JNI bridge to libbarhopper_v3.so: native code reads its
-# fields by name, so it must keep its names too.
+# com.google.mlkit.*. (The bundled model's mlkit_vision_barcode_bundled and barhopper rules went
+# with it in 2027-01, checklist item 30: the app now uses the Google Play services model.)
 -keep class com.google.mlkit.** { *; }
 -keep class com.google.android.gms.internal.mlkit_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_common.** { *; }
 -keep class com.google.android.gms.internal.mlkit_vision_barcode.** { *; }
--keep class com.google.android.gms.internal.mlkit_vision_barcode_bundled.** { *; }
--keep class com.google.android.libraries.barhopper.** { *; }
 -dontwarn com.google.mlkit.**
 -dontwarn com.google.android.gms.internal.mlkit_**

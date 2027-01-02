@@ -1484,7 +1484,7 @@ None - presentation only.
 
 ---
 
-## 30. Drop the Bundled ML Kit Barcode Model From the Android App (queued 2027-01-02)
+## 30. Drop the Bundled ML Kit Barcode Model From the Android App (queued 2027-01-02) - built and device-checked 2027-01-02
 **Goal**: a smaller Android app. QRKit (the QR transfer scanner, item 15 stage 2) pulls in **both**
 ML Kit barcode scanners:
 - `com.google.mlkit:barcode-scanning` 17.3.0 - the **bundled** model, shipping
@@ -1497,22 +1497,34 @@ Keeping only the unbundled one could save ~5 MB per Play install and ~19 MB of t
 It does **not** clear Play's debug-symbols warning (item 21): CameraX's and `graphics-path`'s `.so`
 files stay.
 
-- [ ] Check which one QRKit 3.1.3 actually calls (both share the `com.google.mlkit.vision.barcode`
-  API, so excluding the bundled artifact may just work), in its sources/AAR.
-- [ ] Exclude `com.google.mlkit:barcode-scanning` from the QRKit dependency in
-  `composeApp/build.gradle.kts`; confirm `libbarhopper_v3.so` is gone from the APK/AAB.
-- [ ] Revisit `proguard-rules.pro`: it keeps `com.google.android.libraries.barhopper` and
-  `com.google.android.gms.internal.mlkit_*` for the bundled model (R8 NPE found 2026-10-05) - drop
-  what no longer applies, keep what the unbundled path needs.
-- [ ] First-scan behaviour: the unbundled model downloads through Play services on first use (or at
-  install, with the `com.google.mlkit.vision.DEPENDENCIES` manifest meta-data set to `barcode`).
-  Decide on the meta-data, and make sure "Receive from another device" handles "model not ready yet"
-  with a message rather than a silent failure.
-- [ ] Devices without Google Play services (e.g. de-Googled phones, some emulator images) lose the
-  scanner entirely - decide if that's acceptable (the Play build needs Play anyway; the GitHub APK
-  reaches some such users).
-- [ ] Tests: the scanner is a platform view - unit-test any new "model not ready" state in its
-  ScreenModel, and extend the Compose UI test for the receive screen; on device, the QR transfer
-  Maestro flow (or a manual scan) in an **R8 release build**, since the 2026-10-05 crash only
-  showed there.
-- [ ] Record before/after sizes (arm64 split via `bundletool`, and the universal APK).
+- [x] Check which one QRKit 3.1.3 actually calls (2027-01-02, `javap` on its classes): only the
+  public API (`BarcodeScanning`, `BarcodeScanner`, `InputImage`), which lives in the Play services
+  artifact - the bundled one adds just the local model (`mlkit_vision_barcode_bundled`, barhopper,
+  `libbarhopper_v3.so`). Its camera analyzer (`QRCodeAnalyzer`) also runs **ZXing** on every frame
+  after ML Kit, so a code still scans while ML Kit has no model.
+- [x] Exclude `com.google.mlkit:barcode-scanning` from QRKit (Android block only - iOS has no ML
+  Kit), and declare `play-services-mlkit-barcode-scanning` 18.3.1 directly: it had only arrived
+  through the bundled artifact, and the exclude took it out too.
+- [x] `proguard-rules.pro`: dropped the `mlkit_vision_barcode_bundled` and `barhopper` keeps; the
+  `com.google.mlkit` / `mlkit_common` / `mlkit_vision_common` / `mlkit_vision_barcode` keeps stay
+  (the 2026-10-05 reflection NPE is in the shared API path). `bundleRelease`/`assembleRelease` build.
+- [x] First scan: `com.google.mlkit.vision.DEPENDENCIES` = `barcode` in the manifest (model at
+  install time, Play Store installs only). Google's page: before the download finishes, requests
+  "produce no results" - no error, and ZXing covers it - so no "model not ready" UI state.
+- [x] **Device check, R8 release build, 2027-01-02** (emulator, Play services 26.49.65; camera fed
+  a still image with `-camera-back imagefile:`): "Receive from another device" read a QR code and
+  showed "isn't a MyWatchList transfer code" - `maestro/camera/transfer-qr-scan.yaml`. To prove
+  ML Kit itself decodes (not only ZXing), an **Aztec** code: QRKit asks ML Kit for all formats
+  but ZXing for QR only, and both master's build and this one read it. The one
+  `MlKitException: Internal error` (InputImage.getPlanes) logged per scan shows on master's build
+  too - QRKit's, not new.
+- [ ] Not checked: a device **without** Play services (ML Kit can't run there; ZXing should still
+  read QR codes - by QRKit's code, unverified), and a real transfer between two devices (this
+  change doesn't touch it).
+- [x] Tests: no Kotlin changed, so no new unit/UI test; ktlint clean, `desktopTest` 1040/1040.
+  New Maestro flow `maestro/camera/transfer-qr-scan.yaml` (outside the default run - it needs the
+  emulator camera fed `maestro/camera/not-a-transfer-code.png`; see maestro/README.md).
+- [x] Sizes (2027-01-02, release builds): native code in the AAB 19.5 MB -> 0.2 MB (16 -> 12
+  `.so` files); AAB 19.7 MB -> 10.1 MB; universal release APK (what GitHub ships, ~24 MB before)
+  -> 4.3 MB. Per-device Play download not measured (no runnable bundletool here); the arm64 split
+  loses `libbarhopper_v3.so`, 4.8 MB.

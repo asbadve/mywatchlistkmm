@@ -102,6 +102,23 @@ It uninstalls the app, so it asks for `--yes` (sign-in survives only through the
 maestro/backup-restore.sh --yes --device emulator-5554
 ```
 
+## QR scan (camera, Android emulator only)
+
+`camera/transfer-qr-scan.yaml` opens Settings > Backup & restore > Receive from another device and
+expects the camera to read `camera/not-a-transfer-code.png` - the app then says it "isn't a
+MyWatchList transfer code", which proves the scan path works (checklist item 30). It needs the
+emulator's back camera to show that image, so it isn't part of `maestro test maestro/`:
+
+```bash
+emulator -avd Small_Phone -camera-back "imagefile:$PWD/maestro/camera/not-a-transfer-code.png"
+maestro test -e APP_ID=com.ajinkyabadve.kmmmywatchlist.androidApp \
+  -e TMDB_USERNAME=<username> maestro/camera/transfer-qr-scan.yaml
+```
+
+Run it on an R8 release build (`assembleRelease`) when the scanner or ML Kit changes: R8 problems
+in ML Kit only show there. A `MlKitException: Internal error` in logcat during the scan is
+QRKit's, not the app's - it shows with both the bundled and the Play services model (2027-01-02).
+
 ## Screenshots in light and dark
 
 `screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie and a person page, Search,

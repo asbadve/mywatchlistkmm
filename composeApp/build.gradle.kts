@@ -172,7 +172,20 @@ kotlin {
                     // silently upgrades this app's Ktor 2.3 client and breaks it at runtime
                     // (NoClassDefFoundError: HttpRequestRetry).
                     exclude(group = "io.github.qdsfdhvh")
+                    // QRKit depends on ML Kit's *bundled* barcode scanner, which ships its model and
+                    // libbarhopper_v3.so in the app: 4.8 MB on arm64, ~19 MB across the universal
+                    // APK's four ABIs. That artifact itself depends on the Google Play services one
+                    // (play-services-mlkit-barcode-scanning), which holds the public API QRKit calls
+                    // (BarcodeScanning, checked in its classes 2027-01-02) and fetches the model
+                    // through Play services instead - so excluding the bundled one keeps the API and
+                    // drops the model. QRKit also runs ZXing (pure Java) on every camera frame, so
+                    // scanning still works before the model arrives or without Play services.
+                    // See the manifest's com.google.mlkit.vision.DEPENDENCIES and checklist item 30.
+                    exclude(group = "com.google.mlkit", module = "barcode-scanning")
                 }
+                // The ML Kit API QRKit calls, with the model from Google Play services. It used to
+                // arrive through the bundled artifact excluded above, so it's declared here now.
+                implementation(libs.mlkit.barcode.scanning)
             }
         }
         val androidUnitTest by getting {

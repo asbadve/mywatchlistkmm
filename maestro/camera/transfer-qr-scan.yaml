@@ -1,0 +1,40 @@
+# "Receive from another device" reads a QR code through the camera (checklist item 30: ML Kit's
+# Google Play services model plus QRKit's ZXing decoder, no bundled model). The camera is fed a
+# still image, so this is kept out of `maestro test maestro/` (it lives in camera/, which the
+# top-level "*" doesn't match) and needs an Android emulator started with:
+#   emulator -avd <avd> -camera-back imagefile:<absolute path>/maestro/camera/not-a-transfer-code.png
+# A decoded non-transfer code shows the "isn't a MyWatchList transfer code" message - proof the scan
+# worked end to end. The code sits left of centre in the PNG on purpose: the emulator's image
+# camera shows the image shifted, and a centred code ends up cut off at the preview's right edge.
+# Run it in an R8 release build (`assembleRelease`) too: the 2026-10-05 ML Kit crash only showed
+# there. Signed in or out: the Account button is "Account" signed out, the username signed in.
+#   maestro test -e APP_ID=<app id> -e TMDB_USERNAME=<username> maestro/camera/transfer-qr-scan.yaml
+# Android only: iOS simulators have no camera.
+appId: ${APP_ID}
+---
+- runFlow: ../subflows/launch-fresh.yaml
+- runFlow:
+    when:
+      visible: "Account"
+    commands:
+      - tapOn: "Account"
+- runFlow:
+    when:
+      notVisible: "Region"
+    commands:
+      - tapOn: ${TMDB_USERNAME}
+- scrollUntilVisible:
+    element: "Backup & restore"
+    direction: DOWN
+    timeout: 10000
+- tapOn: "Backup & restore"
+- tapOn: "Receive from another device"
+# First run on a fresh install asks for the camera.
+- runFlow:
+    when:
+      visible: "While using the app"
+    commands:
+      - tapOn: "While using the app"
+- extendedWaitUntil:
+    visible: "That isn't a MyWatchList transfer code. Check it and try again."
+    timeout: 30000
