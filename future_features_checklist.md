@@ -1528,3 +1528,38 @@ files stay.
   `.so` files); AAB 19.7 MB -> 10.1 MB; universal release APK (what GitHub ships, ~24 MB before)
   -> 4.3 MB. Per-device Play download not measured (no runnable bundletool here); the arm64 split
   loses `libbarhopper_v3.so`, 4.8 MB.
+
+## 31. Theme Selection in Settings: System Default / Light / Dark (queued 2027-01-02)
+
+Today the app always follows the system theme (`AppTheme(useDarkTheme = isSystemInDarkTheme())`).
+Add a setting so a user can pin Light or Dark, or keep the system default. Also makes checking
+both themes (a standing rule for every visual change) a tap in the app rather than
+`adb shell cmd uimode night …` / `simctl ui appearance …` / changing the Mac's appearance.
+
+Model it on the "Use wallpaper colours" switch: `DynamicColorRepository` stores it, the Account
+screen's settings section shows it, `App.kt` passes it into `AppTheme`.
+
+- [ ] Model: an enum (`SYSTEM`, `LIGHT`, `DARK`) in `features/settings/model/`, default `SYSTEM`.
+- [ ] Repository: `ThemeModeRepository` on multiplatform-settings, exposing a `StateFlow`, like
+  `DynamicColorRepository`. Unknown stored values fall back to `SYSTEM`.
+- [ ] `App.kt`: resolve the mode to `useDarkTheme` (`SYSTEM` -> `isSystemInDarkTheme()`) and pass it to
+  `AppTheme`. `LocalIsDarkTheme` then follows it everywhere, the hero colours included.
+- [ ] Settings UI: a three-option picker (radio rows or a segmented button) near "Use wallpaper
+  colours", strings in `strings.xml`. Check Material3 for a ready component first.
+- [ ] Android system bars: `enableEdgeToEdge()` picks status/navigation bar icon colours from the
+  *system* night mode, so a pinned theme that differs from the system needs
+  `enableEdgeToEdge(SystemBarStyle…)` driven by the setting, or the bar icons turn invisible.
+  Keep `StatusBarOverDarkBackdrop` (hero) working on top of it.
+- [ ] iOS: status bar text already follows the content behind it (iOS 17+); check the keyboard
+  appearance and system sheets follow the pinned theme, or set `overrideUserInterfaceStyle` on the
+  host view controller.
+- [ ] Desktop and web: the setting just drives `AppTheme`; check web's `prefers-color-scheme` no
+  longer wins once a mode is pinned.
+- [ ] Splash: Android's splash follows the system theme before Compose starts - decide whether that
+  mismatch for a pinned theme is acceptable.
+- [ ] Tests: unit (repository default, round-trip, unknown value; the mode -> dark resolution),
+  Compose UI (picker renders the three options, selection persists and flips `LocalIsDarkTheme`),
+  a Maestro flow switching Light -> Dark -> System in Settings, and a `web-e2e/` Playwright spec
+  reading the stored key from `localStorage`.
+- [ ] Once it ships, let `maestro/screenshots.sh` switch the theme through the app instead of the
+  device where that is simpler.
