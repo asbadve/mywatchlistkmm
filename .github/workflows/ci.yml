@@ -65,7 +65,8 @@ jobs:
 
   ios-tests:
     # The same commonTest suite as verify (UI tests included), run on the iOS simulator - catches
-    # code and tests that only work on the JVM. A separate job so it runs in parallel on macOS.
+    # code and tests that only work on the JVM - then links the iOS device (iosArm64) framework.
+    # A separate job so it runs in parallel on macOS.
     # macOS minutes cost ~10x Linux ones, so - like android-device-tests - only for pull requests
     # into master or a release/* branch.
     if: github.event_name == 'pull_request' && (github.base_ref == 'master' || startsWith(github.base_ref, 'release/'))
@@ -97,6 +98,13 @@ jobs:
 
       - name: Run tests on the iOS simulator
         run: ./gradlew :composeApp:iosSimulatorArm64Test
+
+      # The tests above only build the simulator target. Real iPhones use iosArm64: same iosMain
+      # code, but its own library variants and linker, so a dependency without an iosArm64 klib or
+      # a device-only link error would otherwise reach master unseen. Linking the debug framework
+      # (what Xcode's Debug build embeds) covers both; ~6-7 min.
+      - name: Link the iOS device framework
+        run: ./gradlew :composeApp:linkDebugFrameworkIosArm64
 
       - name: Upload test results
         if: always()
