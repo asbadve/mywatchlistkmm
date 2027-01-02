@@ -4,10 +4,11 @@ expect fun getPlatformName(): String
 
 expect fun createSettings(): com.russhwolf.settings.Settings
 
-/** True only for a developer build (Android's debuggable flag, iOS's debug Kotlin/Native binary -
- *  Xcode's Debug configuration; unconditionally true on desktop/JS, which this project has no
- *  separate release distribution pipeline for yet) - gates dev-only UI like AccountScreen's
- *  "Poll now" row, and logging, so neither reaches a real release build. */
+/** True only for a developer build (Android's debuggable flag; iOS's debug Kotlin/Native binary -
+ *  Xcode's Debug configuration; on desktop, anything not started by the packaged app's launcher;
+ *  unconditionally true on JS, which this project has no separate release distribution pipeline
+ *  for yet) - gates dev-only UI like AccountScreen's "Poll now" row, logging and the debug-only
+ *  database reset, so none of them reaches a real release build. */
 expect fun isDebugBuild(): Boolean
 
 /** True if the user has asked for reduced/no animations - Android's "Remove animations" toggle
