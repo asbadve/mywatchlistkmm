@@ -5,6 +5,7 @@ import android.content.pm.ApplicationInfo
 import android.provider.Settings
 import android.text.format.DateFormat
 import android.view.accessibility.AccessibilityManager
+import com.ajinkyabadve.kmmmywatchlist.features.auth.repository.moveAuthKeys
 import com.russhwolf.settings.SharedPreferencesSettings
 import java.util.Locale
 
@@ -14,12 +15,27 @@ actual fun isMobilePlatform(): Boolean = true
 
 actual fun is24HourClock(): Boolean = DateFormat.is24HourFormat(AndroidApp.instance)
 
+private object PlatformSettingsConstant {
+    const val SETTINGS_FILE = "watchlist_settings"
+
+    // Its own file so data_extraction_rules.xml / backup_rules.xml can leave it out of the OS
+    // backup (rules are per file) - Restore Credentials carries the session to a new phone instead.
+    const val AUTH_SETTINGS_FILE = "watchlist_auth"
+}
+
 private val defaultSettings: com.russhwolf.settings.Settings by lazy {
-    val sharedPrefs = AndroidApp.instance.getSharedPreferences("watchlist_settings", Context.MODE_PRIVATE)
+    val sharedPrefs = AndroidApp.instance.getSharedPreferences(PlatformSettingsConstant.SETTINGS_FILE, Context.MODE_PRIVATE)
     SharedPreferencesSettings(sharedPrefs)
 }
 
 actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
+
+private val authSettings: com.russhwolf.settings.Settings by lazy {
+    val sharedPrefs = AndroidApp.instance.getSharedPreferences(PlatformSettingsConstant.AUTH_SETTINGS_FILE, Context.MODE_PRIVATE)
+    SharedPreferencesSettings(sharedPrefs).also { moveAuthKeys(from = defaultSettings, to = it) }
+}
+
+actual fun createAuthSettings(): com.russhwolf.settings.Settings = authSettings
 
 // Same manifest-driven check AndroidApp.onCreate() already gates initLogging() with, rather than
 // a second mechanism (e.g. AGP's own BuildConfig.DEBUG) to keep in sync.

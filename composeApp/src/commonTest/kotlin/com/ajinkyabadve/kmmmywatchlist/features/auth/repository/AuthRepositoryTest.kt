@@ -57,18 +57,18 @@ class AuthRepositoryTest {
         kotlinx.coroutines.test.runTest {
             val mockEngine =
                 MockEngine { request ->
-                    assertEquals("/3/authentication/token/new", request.url.encodedPath)
+                    assertEquals(AuthTestConstant.REQUEST_TOKEN_PATH, request.url.encodedPath)
                     respond(
                         content = """{"success":true,"expires_at":"2026-08-15 16:00:00 UTC","request_token":"token_abc"}""",
                         status = HttpStatusCode.OK,
-                        headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                        headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                     )
                 }
             val client = TmdbClient(engine = mockEngine)
             val repository = AuthRepositoryImpl(tmdbClient = client, settings = settings)
 
             val token = repository.createRequestToken()
-            assertEquals("token_abc", token)
+            assertEquals(AuthTestConstant.REQUEST_TOKEN, token)
         }
 
     @Test
@@ -77,20 +77,20 @@ class AuthRepositoryTest {
             val mockEngine =
                 MockEngine { request ->
                     when (request.url.encodedPath) {
-                        "/3/authentication/session/new" ->
+                        AuthTestConstant.SESSION_PATH ->
                             respond(
-                                content = """{"success":true,"session_id":"session_xyz"}""",
+                                content = AuthTestConstant.SESSION_JSON,
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
-                        "/3/account" ->
+                        AuthTestConstant.ACCOUNT_PATH ->
                             respond(
                                 content =
                                     """
                                     {"id":789,"name":"John Doe","username":"johndoe","avatar":{"tmdb":{"avatar_path":"/john.png"}}}
                                     """.trimIndent(),
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
                         else -> respond("", HttpStatusCode.NotFound)
                     }
@@ -98,8 +98,8 @@ class AuthRepositoryTest {
             val client = TmdbClient(engine = mockEngine)
             val repository = AuthRepositoryImpl(tmdbClient = client, settings = settings)
 
-            val userSession = repository.createSession("token_abc")
-            assertEquals("session_xyz", userSession.sessionId)
+            val userSession = repository.createSession(AuthTestConstant.REQUEST_TOKEN)
+            assertEquals(AuthTestConstant.SESSION_ID, userSession.sessionId)
             assertEquals(789L, userSession.accountId)
             assertEquals("johndoe", userSession.username)
             assertEquals("John Doe", userSession.name)
@@ -112,20 +112,20 @@ class AuthRepositoryTest {
             val mockEngine =
                 MockEngine { request ->
                     when (request.url.encodedPath) {
-                        "/3/authentication/session/new" ->
+                        AuthTestConstant.SESSION_PATH ->
                             respond(
-                                content = """{"success":true,"session_id":"session_xyz"}""",
+                                content = AuthTestConstant.SESSION_JSON,
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
-                        "/3/account" ->
+                        AuthTestConstant.ACCOUNT_PATH ->
                             respond(
                                 content =
                                     """
                                     {"id":789,"name":"John Doe","username":"johndoe","avatar":{"gravatar":{"hash":"abc123"},"tmdb":{"avatar_path":null}}}
                                     """.trimIndent(),
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
                         else -> respond("", HttpStatusCode.NotFound)
                     }
@@ -133,7 +133,7 @@ class AuthRepositoryTest {
             val client = TmdbClient(engine = mockEngine)
             val repository = AuthRepositoryImpl(tmdbClient = client, settings = settings)
 
-            val userSession = repository.createSession("token_abc")
+            val userSession = repository.createSession(AuthTestConstant.REQUEST_TOKEN)
             assertEquals("https://www.gravatar.com/avatar/abc123?s=200&d=identicon", userSession.avatarUrl)
         }
 
@@ -143,20 +143,20 @@ class AuthRepositoryTest {
             val mockEngine =
                 MockEngine { request ->
                     when (request.url.encodedPath) {
-                        "/3/authentication/session/new" ->
+                        AuthTestConstant.SESSION_PATH ->
                             respond(
-                                content = """{"success":true,"session_id":"session_xyz"}""",
+                                content = AuthTestConstant.SESSION_JSON,
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
-                        "/3/account" ->
+                        AuthTestConstant.ACCOUNT_PATH ->
                             respond(
                                 content =
                                     """
                                     {"id":789,"name":"John Doe","username":"johndoe","avatar":{"gravatar":{"hash":""},"tmdb":{"avatar_path":null}}}
                                     """.trimIndent(),
                                 status = HttpStatusCode.OK,
-                                headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                headers = headersOf(HttpHeaders.ContentType, AuthTestConstant.JSON_CONTENT_TYPE),
                             )
                         else -> respond("", HttpStatusCode.NotFound)
                     }
@@ -164,7 +164,7 @@ class AuthRepositoryTest {
             val client = TmdbClient(engine = mockEngine)
             val repository = AuthRepositoryImpl(tmdbClient = client, settings = settings)
 
-            val userSession = repository.createSession("token_abc")
+            val userSession = repository.createSession(AuthTestConstant.REQUEST_TOKEN)
             assertNull(userSession.avatarUrl)
         }
 }

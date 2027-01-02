@@ -709,21 +709,75 @@ single QR code's ~2.9 KB ceiling and unscannable at that density.
 Not one feature - four independent items the stage-1/2 research surfaced. Each can be picked up on
 its own; the first is the natural next step.
 
-- [ ] **3a. Decide Android Auto Backup deliberately** (small). The manifest sets no `allowBackup`,
-  so the default copies `watchlist_settings` - including `auth_session_id` - and the whole SQLite
-  file (TMDB caches too) to Google Drive and in device-to-device transfers (QRKit's library
-  manifest also merges `allowBackup="true"`). Add `android:dataExtractionRules` with a
-  `data_extraction_rules.xml` (`<cloud-backup>` / `<device-transfer>`, and the legacy
-  `fullBackupContent` for API < 31): include the settings file and the database, exclude caches;
-  decide whether the session belongs in an encrypted OS backup (it is not in our own file, by
-  design). Exclusions are per file, not per table - splitting the cache tables into their own
-  database is the only way to drop them from a database backup.
-  Verify with `adb shell bmgr backupnow <package>` + reinstall, and a D2D-style restore.
-- [ ] **3b. Google Play Restore Credentials** (deadline **April 2027**). Apps with sign-in must
-  restore the session automatically on a new Android device via the Restore Credentials API
-  (Block Store is grandfathered only for apps already using it by 2026-09-30). This app has TMDB
-  sign-in: store a restore credential after login, read it on first launch of a fresh install,
-  clear it on logout. Android-only; iOS keeps the session via its own backup. Ties into 3a.
+- [x] **3a. Decide Android Auto Backup deliberately** (small) - **built 2026-12-29, checked on an
+  emulator 2026-12-31** (Studio device-to-device restore and a real cloud backup, see 3b). The manifest now sets `allowBackup`, `dataExtractionRules`
+  (`res/xml/data_extraction_rules.xml`) and the legacy `fullBackupContent` (`backup_rules.xml`).
+  Both include only `watchlist_settings.xml` and `mywatchlist.db`; cloud backup only when it is
+  end-to-end encrypted (`disableIfNoEncryptionCapabilities`). Decisions:
+  - *The session stays out of the OS backup.* Android keeps it in its own prefs file,
+    `watchlist_auth` (`createAuthSettings()`, with a one-time move from `watchlist_settings` in
+    `moveAuthKeys`), which neither rule file includes - it travels through 3b instead, as Android's
+    backup guide asks for sign-in tokens.
+  - *The database goes whole, caches included.* Rules are per file, and splitting the caches into
+    their own database isn't worth it at this size. Restored release reminders come back as alarms
+    through the app-start `rescheduleAll()` (mobile only).
+  - *Privacy-policy acceptance travels too* (it is in `watchlist_settings`). That was already true
+    under the default, and unlike the stage-1 file it is the same user's own device setup.
+  Check: `maestro/backup-restore.sh --yes` (D2D test mode, uninstall, restoring reinstall).
+- [x] **3b. Google Play Restore Credentials** (deadline **April 2027**) - **built 2026-12-29, seen
+  restoring on an emulator 2026-12-31.** Serverless, as Google's implementation guide describes
+  for an app without a WebAuthn server: `RestoreCredentialStore` (androidMain) creates a restore key
+  from JSON built on the device (rp.id = package name) and keeps the session - `UserSessionBackupCodec`
+  JSON, well under 16 KiB - in its `largeBlob`. `AuthRepository` writes it after sign-in, clears it on
+  sign-out and expiry, and `syncSessionBackup()` (run at app start by `SessionBackupScreenModel`)
+  reads it on a signed-out start, checks it with TMDB's `/account` (a 401 drops it), and backs up a
+  session signed in before this shipped. Other platforms: `NoSessionBackup`.
+  - The WebAuthn JSON is typed `@Serializable` models (`features/auth/model/RestoreKey*`,
+    `LargeBlob*`) built by `RestoreKeyJson` in common code. Google's sample builds it by hand with
+    `org.json`, and `androidx.credentials` has no typed classes - it only takes JSON strings.
+  - Google's guide warns that a session token in `largeBlob` is a bearer token, and advises against
+    it for apps planning passkeys. This app has neither passkeys nor a server, and the TMDB session is
+    revocable (deleted on sign-out, rejected with a 401 when revoked - which drops the backup).
+  - Tests: `AuthRepositorySessionBackupTest`, `UserSessionBackupCodecTest`,
+    `AuthSettingsMigrationTest`, `RestoreKeyJsonTest`, `SessionBackupScreenModelTest`,
+    `SessionRestoreUiTest`.
+  - Seen working on an API 37 emulator: key created (device-to-device only - no screen lock, so no
+    E2EE cloud), data written and read back.
+  - **Seen restoring, 2026-12-31** (API 37 emulator, Studio 2026.2): *Backup App Data* (Device to
+    Device) -> `adb uninstall` -> `adb install` (not opened) -> *Restore App Data* -> open. Settings
+    and the database came back without `watchlist_auth.xml`; Play services restored the key
+    ("Written 409 out of 409 bytes to Blockstore"); the app logged `Restore key read, data present:
+    true`, TMDB `/account` answered 200, and it opened signed in with no prompt (~8 s after launch).
+    `bmgr`'s single-device D2D test does *not* carry restore keys ("No block data associated with
+    key") - only Studio's flow (or a real transfer) does. The Backup App Data action is grayed out
+    unless the app was started from Studio's Run.
+  - Cloud path, 2026-12-31 - half seen. With a screen lock *and* Google backup on (backup off is
+    what made Play services say "e2ee is not available"), the key was created cloud-backed, and a
+    real Google backup carried `mywatchlist.db` and `watchlist_settings.xml` but not
+    `watchlist_auth.xml`. The restore key can't reach a second emulator, though (tried 2026-12-31 /
+    2027-01-01 on a wiped API 37 Play image, with every route found online):
+    - No setup wizard and no Restore anytime on the image ("Missing handler").
+    - Google's restore app can be started directly (`com.google.android.apps.restore/
+      com.google.android.apps.pixelmigrate.cloudrestore.component.CloudRestoreFlowActivity`): it
+      asks for the old phone's screen lock, which unlocks decryption - `bmgr restore <set> <pkg>`
+      then brings the app's files back (before it: "Could not retrieve key ... KEY_NOT_FOUND").
+    - But the restore itself is refused ("No package in [com.google.android.apps.restore] is
+      authorized to call setup APIs" - only allowed during setup), so no restore key arrives and
+      the app correctly stays signed out ("No restore key on this device").
+    - Studio's *Cloud* backup type simulates this on one device (restore key included, no account or
+      lock check on restore) - **passed 2027-01-01** with the cloud-backed key: files back without
+      `watchlist_auth.xml`, key written to Play services ("Written 410 out of 410 bytes"), then
+      `Restore key read, data present: true`, `/account` 200, signed in. Studio's restore first
+      failed with `TRANSPORT_NOT_SELECTED` ("Timed out when setting transport") - it had switched to
+      the D2D transport anyway; retrying went through. Reset the transport to
+      `com.google.android.gms/.backup.BackupTransportService` afterwards.
+    - Google's automated `CLOUD_ENCRYPTED` suite needs AGP 9.5+.
+    Seeing Google's cloud handover needs a real phone set up from a backup.
+  - Known gap: a key created without a screen lock stays device-to-device only - adding a lock later
+    doesn't upgrade it, since the session already counts as backed up. Minor (real phones nearly
+    always have a lock); fix would be to recreate the key once when a lock appears.
+  - Privacy policy: add a sentence that the session is kept in an encrypted Android restore key for
+    moving to a new phone (asked before publishing to `gh-pages`).
 - [ ] **3c. Platform cross-OS migration** (later, when mature). Apple's AppMigrationKit
   (iOS 26.1+, beta at research time; runs only during new-device setup) plus Android's
   `<cross-platform-transfer platform="ios">` rule (Android 16 QPR2+): export/import the stage-1

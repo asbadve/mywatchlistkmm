@@ -1,6 +1,6 @@
 package com.ajinkyabadve.kmmmywatchlist.features.auth.repository
 
-import com.ajinkyabadve.kmmmywatchlist.createSettings
+import com.ajinkyabadve.kmmmywatchlist.createAuthSettings
 import com.ajinkyabadve.kmmmywatchlist.features.auth.model.AccountDetails
 import com.ajinkyabadve.kmmmywatchlist.features.auth.model.CreateSessionRequest
 import com.ajinkyabadve.kmmmywatchlist.features.auth.model.RequestTokenResponse
@@ -19,18 +19,24 @@ import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLProtocol
 import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.serialization.ContentConvertException
 import io.ktor.utils.io.errors.IOException
 import kotlinproject.composeapp.BuildConfig
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerializationException
 
 object AuthConstant {
@@ -39,6 +45,13 @@ object AuthConstant {
     const val KEY_USERNAME = "auth_username"
     const val KEY_NAME = "auth_name"
     const val KEY_AVATAR_URL = "auth_avatar_url"
+
+    // True once this session has been written to the SessionBackup - so a session signed in before
+    // that existed still gets backed up once. Lives with the session, which Android doesn't back up.
+    const val KEY_SESSION_BACKED_UP = "auth_session_backed_up"
+
+    /** Every key a signed-in session is saved under ([KEY_SESSION_BACKED_UP] is bookkeeping, not session). */
+    val SESSION_KEYS = listOf(KEY_SESSION_ID, KEY_ACCOUNT_ID, KEY_USERNAME, KEY_NAME, KEY_AVATAR_URL)
     const val AUTH_CALLBACK_SCHEME = "mywatchlist"
     const val AUTH_CALLBACK_HOST = "auth-callback"
     const val AUTH_CALLBACK_URL = "$AUTH_CALLBACK_SCHEME://$AUTH_CALLBACK_HOST"
@@ -85,11 +98,31 @@ interface AuthRepository {
     fun clearSession()
 
     fun notifySessionExpired()
+
+    /**
+     * Once per app start: signed out -> sign in with a session a previous device left in the
+     * [SessionBackup] (checked with TMDB first); signed in but never backed up -> back it up.
+     */
+    suspend fun syncSessionBackup()
 }
+
+/**
+ * Runs [SessionBackup] writes and clears one at a time, in the order they were asked for, so a
+ * sign-out followed quickly by a sign-in can't end with the old clear wiping the new session. It
+ * outlives any one repository instance on purpose: a logout must still clear the backup when the
+ * screen that started it is gone.
+ *
+ * Kotlin's equivalent, a `Mutex` around each call, serialises them but doesn't keep their order:
+ * the `launch`es race to the lock on a multi-threaded dispatcher. A single-thread view of the
+ * dispatcher (`limitedParallelism(1)`) runs them in the order they were launched.
+ */
+private val sessionBackupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default.limitedParallelism(1))
 
 class AuthRepositoryImpl(
     private val tmdbClient: TmdbClient = TmdbClient.TmdbApiClient.newInstance,
-    private val settings: Settings = createSettings(),
+    private val settings: Settings = createAuthSettings(),
+    private val sessionBackup: SessionBackup = createSessionBackup(),
+    private val backupScope: CoroutineScope = sessionBackupScope,
 ) : AuthRepository {
     private val _sessionState = MutableStateFlow<UserSession?>(loadSessionFromSettings())
     override val sessionState: StateFlow<UserSession?> = _sessionState.asStateFlow()
@@ -175,6 +208,7 @@ class AuthRepositoryImpl(
                     avatarUrl = resolveAvatarUrl(accountDetails.avatar),
                 )
             saveSession(userSession)
+            backupScope.launch { backUp(userSession) }
             userSession
         } catch (e: HttpExceptions) {
             Napier.e(tag = TAG, throwable = e) { "Http error creating session" }
@@ -236,12 +270,10 @@ class AuthRepositoryImpl(
     override fun getUserSession(): UserSession? = _sessionState.value
 
     override fun clearSession() {
-        settings.remove(AuthConstant.KEY_SESSION_ID)
-        settings.remove(AuthConstant.KEY_ACCOUNT_ID)
-        settings.remove(AuthConstant.KEY_USERNAME)
-        settings.remove(AuthConstant.KEY_NAME)
-        settings.remove(AuthConstant.KEY_AVATAR_URL)
+        AuthConstant.SESSION_KEYS.forEach(settings::remove)
+        settings.remove(AuthConstant.KEY_SESSION_BACKED_UP)
         _sessionState.value = null
+        backupScope.launch { sessionBackup.clear() }
     }
 
     override fun notifySessionExpired() {
@@ -249,7 +281,53 @@ class AuthRepositoryImpl(
         _sessionExpiredEvent.tryEmit(Unit)
     }
 
+    override suspend fun syncSessionBackup() {
+        val current = _sessionState.value
+        if (current != null) {
+            if (!settings.getBoolean(AuthConstant.KEY_SESSION_BACKED_UP, false)) backUp(current)
+            return
+        }
+        val stored = withTimeoutOrNull(RESTORE_TIMEOUT_MILLIS) { sessionBackup.restore() } ?: return
+        val restored = refreshFromTmdb(stored) ?: return
+        saveSession(restored)
+        settings.putBoolean(AuthConstant.KEY_SESSION_BACKED_UP, true)
+    }
+
+    private suspend fun backUp(session: UserSession) {
+        if (sessionBackup.save(session)) settings.putBoolean(AuthConstant.KEY_SESSION_BACKED_UP, true)
+    }
+
+    /**
+     * [stored] with TMDB's current account details, or null when TMDB rejects the session (revoked
+     * since it was stored - getAccountDetails' 401 handling has already cleared the backup and shown
+     * "session expired"). If TMDB can't be reached, [stored] as is: the same account, and a later
+     * 401 signs it out the usual way.
+     */
+    private suspend fun refreshFromTmdb(stored: UserSession): UserSession? =
+        try {
+            val details = getAccountDetails(stored.sessionId)
+            stored.copy(
+                accountId = details.id,
+                username = details.username,
+                name = details.name,
+                avatarUrl = resolveAvatarUrl(details.avatar),
+            )
+        } catch (e: HttpExceptions) {
+            if (e.response.status == HttpStatusCode.Unauthorized) null else stored
+        } catch (_: IOException) {
+            stored
+        } catch (_: HttpRequestTimeoutException) {
+            stored
+        } catch (_: ContentConvertException) {
+            stored
+        } catch (_: SerializationException) {
+            stored
+        }
+
     private companion object {
         const val TAG = "AuthRepositoryImpl"
+
+        // Google's guide: give the restore-key read up to 15 s (inside the 30 s the API allows).
+        const val RESTORE_TIMEOUT_MILLIS = 15_000L
     }
 }

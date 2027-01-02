@@ -28,6 +28,9 @@ private val defaultSettings: com.russhwolf.settings.Settings by lazy {
 
 actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
 
+// Only Android keeps the session apart (for its backup rules) - here it shares the one store.
+actual fun createAuthSettings(): com.russhwolf.settings.Settings = defaultSettings
+
 // Kotlin/Native's own flag for the binary's build type: Xcode's Debug configuration links the
 // debug framework (true), Release links the release one (false) - embedAndSignAppleFrameworkForXcode
 // picks it from Xcode's CONFIGURATION. The equivalent of Android's debuggable flag.

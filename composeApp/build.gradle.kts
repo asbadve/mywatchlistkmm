@@ -155,6 +155,8 @@ kotlin {
                 implementation(libs.ktor.client.okhttp)
                 implementation(libs.sqlDelight.driver.android)
                 implementation(libs.androidx.work)
+                implementation(libs.androidx.credentials)
+                implementation(libs.androidx.credentials.play.services.auth)
                 implementation(libs.androidx.window)
                 implementation(libs.androidx.ui.tooling.preview.android)
                 implementation(libs.androidx.splashscreen)

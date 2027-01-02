@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What Android backs up and moves to a new phone (Android 12+; backup_rules.xml is the same for
+     Android 11 and lower). An <include> means only what's listed goes, so this leaves out:
+     - watchlist_auth.xml, the TMDB session: it reaches a new phone through Restore Credentials
+       (SessionBackup), as Android's backup guide asks for sign-in tokens;
+     - WebView's own preferences and anything else the app or its libraries write.
+     The database goes whole: it holds the device-only data (followed people and collections, release
+     reminders, offline changes not yet sent to TMDB) next to TMDB caches, and rules work per file. -->
+<data-extraction-rules>
+    <!-- Only to an encrypted cloud backup (needs a screen lock). -->
+    <cloud-backup disableIfNoEncryptionCapabilities="true">
+        <include domain="sharedpref" path="watchlist_settings.xml" />
+        <include domain="database" path="mywatchlist.db" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="sharedpref" path="watchlist_settings.xml" />
+        <include domain="database" path="mywatchlist.db" />
+    </device-transfer>
+</data-extraction-rules>

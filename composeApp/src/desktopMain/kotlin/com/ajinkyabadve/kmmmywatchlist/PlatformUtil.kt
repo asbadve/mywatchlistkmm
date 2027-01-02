@@ -17,6 +17,9 @@ private val defaultSettings: com.russhwolf.settings.Settings by lazy {
 
 actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
 
+// Only Android keeps the session apart (for its backup rules) - here it shares the one store.
+actual fun createAuthSettings(): com.russhwolf.settings.Settings = defaultSettings
+
 private object DesktopBuildConstant {
     // Set by the OpenJDK jpackage launcher - the one every packaged build (createDistributable,
     // packageDmg/Msi/Deb) starts through - to its own path. Absent under `./gradlew run`, an IDE

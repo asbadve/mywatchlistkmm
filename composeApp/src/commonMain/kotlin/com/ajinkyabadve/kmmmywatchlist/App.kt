@@ -58,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.scene.DialogSceneStrategy
 import androidx.navigation3.ui.NavDisplay
@@ -84,6 +85,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.auth.model.UserSession
 import com.ajinkyabadve.kmmmywatchlist.features.auth.repository.AuthRepository
 import com.ajinkyabadve.kmmmywatchlist.features.auth.repository.AuthRepositoryImpl
 import com.ajinkyabadve.kmmmywatchlist.features.auth.screen.AccountScreen
+import com.ajinkyabadve.kmmmywatchlist.features.auth.viewmodel.SessionBackupScreenModel
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.MovieScreenTabs
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.CollectionDetailScreen
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.MovieDetailScreen
@@ -119,6 +121,7 @@ import com.ajinkyabadve.kmmmywatchlist.navigation.TopLevelBackStack
 import com.ajinkyabadve.kmmmywatchlist.navigation.TrendingKey
 import com.ajinkyabadve.kmmmywatchlist.navigation.TvDetailKey
 import com.ajinkyabadve.kmmmywatchlist.navigation.TvShowsKey
+import com.ajinkyabadve.kmmmywatchlist.navigation.appViewModelStoreOwner
 import com.ajinkyabadve.kmmmywatchlist.navigation.bottomNavItems
 import com.ajinkyabadve.kmmmywatchlist.navigation.isDetailKey
 import com.ajinkyabadve.kmmmywatchlist.navigation.rememberAppEntryDecorators
@@ -310,6 +313,11 @@ private fun MainAppScaffoldContent(
                 }
             }
         }
+    }
+
+    // At app start, not per composition - see SessionBackupScreenModel.
+    viewModel(viewModelStoreOwner = appViewModelStoreOwner(), key = SessionBackupScreenModel.KEY) {
+        SessionBackupScreenModel(authRepository)
     }
 
     LaunchedEffect(authRepository) {

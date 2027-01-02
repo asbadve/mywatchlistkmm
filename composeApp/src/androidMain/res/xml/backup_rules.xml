@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 and lower: the same files as data_extraction_rules.xml (see there for why). -->
+<full-backup-content>
+    <include domain="sharedpref" path="watchlist_settings.xml" />
+    <include domain="database" path="mywatchlist.db" />
+</full-backup-content>
