@@ -8,6 +8,8 @@ import platform.Foundation.countryCode
 import platform.Foundation.currentLocale
 import platform.UIKit.UIAccessibilityIsReduceMotionEnabled
 import platform.UIKit.UIAccessibilityIsVoiceOverRunning
+import kotlin.experimental.ExperimentalNativeApi
+import kotlin.native.Platform
 
 actual fun getPlatformName(): String = "iOS"
 
@@ -29,9 +31,11 @@ actual fun createSettings(): com.russhwolf.settings.Settings = defaultSettings
 // Only Android keeps the session apart (for its backup rules) - here it shares the one store.
 actual fun createAuthSettings(): com.russhwolf.settings.Settings = defaultSettings
 
-// This project has no TestFlight/App Store release pipeline yet - every iOS build today is a dev
-// build, so unlike Android there's no debuggable-flag equivalent worth wiring up.
-actual fun isDebugBuild(): Boolean = true
+// Kotlin/Native's own flag for the binary's build type: Xcode's Debug configuration links the
+// debug framework (true), Release links the release one (false) - embedAndSignAppleFrameworkForXcode
+// picks it from Xcode's CONFIGURATION. The equivalent of Android's debuggable flag.
+@OptIn(ExperimentalNativeApi::class)
+actual fun isDebugBuild(): Boolean = Platform.isDebugBinary
 
 actual fun isReducedMotionEnabled(): Boolean = UIAccessibilityIsReduceMotionEnabled()
 

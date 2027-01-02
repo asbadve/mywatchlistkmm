@@ -1,5 +1,6 @@
 package com.ajinkyabadve.kmmmywatchlist.util
 
+import io.github.aakira.napier.Napier
 import kotlinx.cinterop.BetaInteropApi
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
@@ -9,14 +10,20 @@ import platform.Foundation.create
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageWriteToSavedPhotosAlbum
 
+private object ImageSaverConstant {
+    const val TAG = "ImageSaver"
+    const val SAVED_TO = "Photos Album"
+    const val SAVE_FAILED = "Saving image failed"
+}
+
 actual class ImageSaver actual constructor() {
     @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
     actual suspend fun saveImage(
         bytes: ByteArray,
         fileName: String,
     ): String? {
+        if (bytes.isEmpty()) return null
         return try {
-            if (bytes.isEmpty()) return null
             val nsData =
                 bytes.usePinned { pinned ->
                     NSData.create(
@@ -24,15 +31,15 @@ actual class ImageSaver actual constructor() {
                         length = bytes.size.toULong(),
                     )
                 }
-            val uiImage = UIImage.imageWithData(nsData)
-            if (uiImage != null) {
+            UIImage.imageWithData(nsData)?.let { uiImage ->
                 UIImageWriteToSavedPhotosAlbum(uiImage, null, null, null)
-                "Photos Album"
-            } else {
-                null
+                ImageSaverConstant.SAVED_TO
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+        } catch (e: IllegalArgumentException) {
+            Napier.e(tag = ImageSaverConstant.TAG, throwable = e) { ImageSaverConstant.SAVE_FAILED }
+            null
+        } catch (e: IllegalStateException) {
+            Napier.e(tag = ImageSaverConstant.TAG, throwable = e) { ImageSaverConstant.SAVE_FAILED }
             null
         }
     }
