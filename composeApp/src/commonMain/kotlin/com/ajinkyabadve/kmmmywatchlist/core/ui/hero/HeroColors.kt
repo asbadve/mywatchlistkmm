@@ -23,6 +23,9 @@ private object HeroColorConstant {
     const val LIGHT_TOP_SCRIM_ALPHA = 0.40f
     const val LIGHT_CONTENT_WASH_ALPHA = 0.80f
 
+    // Dark enough to read as a crisp drop shadow under white letters on a bright frame.
+    const val DARK_TITLE_SHADOW_ALPHA = 0.75f
+
     /** Reads as "live" against a black scrim; far too pale to survive a white one. */
     const val DARK_ONGOING = 0xFF6FE0A0
 
@@ -54,6 +57,12 @@ internal data class HeroColors(
     val scrim: Color,
     /** Every foreground drawn on the veil: title, facts, chips, buttons, back icon. */
     val onHero: Color,
+    /**
+     * The drop shadow under the hero's title, or null for none. Dark theme only: white letters
+     * gain an edge from a dark shadow, while a shadow under near-black text reads as a smudge -
+     * in light theme the wash alone carries the contrast.
+     */
+    val titleShadow: Color?,
     /** The "still running" accent on the TV hero's status badge. */
     val ongoing: Color,
     val chipSurface: Color,
@@ -98,6 +107,7 @@ internal data class HeroColors(
                 HeroColors(
                     scrim = Color.Black,
                     onHero = Color.White,
+                    titleShadow = Color.Black.copy(alpha = HeroColorConstant.DARK_TITLE_SHADOW_ALPHA),
                     ongoing = Color(HeroColorConstant.DARK_ONGOING),
                     chipSurface = Color.White.copy(alpha = HeroColorConstant.DARK_CHIP_SURFACE_ALPHA),
                     chipOutline = Color.White.copy(alpha = HeroColorConstant.DARK_CHIP_OUTLINE_ALPHA),
@@ -110,6 +120,7 @@ internal data class HeroColors(
                 HeroColors(
                     scrim = colorScheme.surface,
                     onHero = colorScheme.onSurface,
+                    titleShadow = null,
                     // The palette's own dark green: same "live" meaning, legible on a white veil.
                     ongoing = colorScheme.primary,
                     chipSurface = colorScheme.onSurface.copy(alpha = HeroColorConstant.LIGHT_CHIP_SURFACE_ALPHA),
@@ -128,6 +139,18 @@ internal data class HeroColors(
 internal fun heroColors(): HeroColors =
     HeroColors.forTheme(
         isDark = LocalIsDarkTheme.current,
+        colorScheme = MaterialTheme.colorScheme,
+        hasSystemStatusBar = isAndroid,
+    )
+
+/**
+ * The always-dark hero's colours, whatever the theme around it: for things drawn over a
+ * [HeroTheme] hero from outside it, like the detail screens' back button.
+ */
+@Composable
+internal fun darkHeroColors(): HeroColors =
+    HeroColors.forTheme(
+        isDark = true,
         colorScheme = MaterialTheme.colorScheme,
         hasSystemStatusBar = isAndroid,
     )

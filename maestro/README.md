@@ -121,8 +121,8 @@ QRKit's, not the app's - it shows with both the bundled and the Play services mo
 
 ## Screenshots in light and dark
 
-`screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie and a person page, Search,
-Settings) once in the light theme and once in dark, then restores the device's own theme. It is a
+`screenshots.sh` runs `tours/theme-tour.yaml` (Trending, Movies, My Fav, a movie page and past its
+hero, a person page, Search, a TV page, Settings) once in the light theme and once in dark, then restores the device's own theme. It is a
 review aid for visual changes, not a test, so it sits outside the top level and `maestro test
 maestro/` skips it. Screenshots go to `build/maestro-screenshots/<platform>/`, named
 `<theme>-NN-<screen>.png`.

@@ -39,12 +39,13 @@ import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroIconButton
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroProviderChip
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTheme
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTitle
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.ResolvedRegionLabel
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroScrimBrush
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.minAspectRatio
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.rememberHeroContentMeasurement
-import com.ajinkyabadve.kmmmywatchlist.core.ui.longPressToCopy
 import com.ajinkyabadve.kmmmywatchlist.core.usecase.FindYoutubeTrailerUseCase
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.HeroWatchOption
 import com.ajinkyabadve.kmmmywatchlist.features.movies.screen.detail.heroWatchOption
@@ -92,7 +93,7 @@ internal fun TvHeroSection(
     // clicking the button would launch a real browser rather than record the tap.
     onOpenUrl: (String) -> Unit = { openUrl(it) },
     mediaActionButtons: @Composable (HeroColors) -> Unit,
-) {
+) = HeroTheme {
     val density = LocalDensity.current.density
     val colors = heroColors()
     val measurement = rememberHeroContentMeasurement()
@@ -134,18 +135,10 @@ internal fun TvHeroSection(
             if (detail.isOngoing) {
                 OngoingBadge(status = detail.status.orEmpty(), colors = colors)
             }
-            Text(
-                text = detail.title,
-                fontSize = 34.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = colors.onHero,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier =
-                    Modifier
-                        .padding(top = if (detail.isOngoing) 8.dp else 0.dp)
-                        .longPressToCopy(detail.title),
+            HeroTitle(
+                title = detail.title,
+                colors = colors,
+                modifier = Modifier.padding(top = if (detail.isOngoing) 8.dp else 0.dp),
             )
             TvMetaRow(detail = detail, colors = colors, modifier = Modifier.padding(top = 8.dp))
             detail.heroEpisode()?.let { episode ->

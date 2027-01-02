@@ -1,5 +1,5 @@
-# Screenshot tour of the main screens (Trending, Movies, My Fav, a movie and a person page, Search,
-# Settings), for checking a visual change in light and dark. Not a test:
+# Screenshot tour of the main screens (Trending, Movies, My Fav, a movie page and past its hero, a
+# person page, Search, a TV page, Settings), for checking a visual change in light and dark. Not a test:
 # it asserts only enough to know each screen has loaded. Lives outside maestro/'s top level, so
 # `maestro test maestro/` never runs it. Run it through maestro/screenshots.sh, which sets the
 # device theme, passes THEME, and collects the screenshots into one folder.
@@ -26,6 +26,26 @@ appId: ${APP_ID}
     timeout: 15000
 - waitForAnimationToEnd
 - takeScreenshot: ${THEME}-04-movie-detail
+# Past the hero: the Android status bar icons must be light over the always-dark hero (shot 04)
+# and dark again over the page here, in both themes.
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+    duration: 800
+- swipe:
+    start: 50%, 80%
+    end: 50%, 20%
+    duration: 800
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-04b-movie-detail-past-hero
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+    duration: 800
+- swipe:
+    start: 50%, 20%
+    end: 50%, 80%
+    duration: 800
 - tapOn: "Christopher Nolan"
 - extendedWaitUntil:
     visible: "Follow|Following"
@@ -36,6 +56,18 @@ appId: ${APP_ID}
 - runFlow: ../subflows/go-back.yaml
 - waitForAnimationToEnd
 - takeScreenshot: ${THEME}-06-search
+- runFlow: ../subflows/go-back.yaml
+# A TV hero: status badge, next episode and provider chips, which sit higher than a movie's.
+- runFlow:
+    file: ../subflows/open-search-result.yaml
+    env:
+      QUERY: "Breaking Bad"
+- extendedWaitUntil:
+    visible: "Watch on.*|Play trailer"
+    timeout: 15000
+- waitForAnimationToEnd
+- takeScreenshot: ${THEME}-06b-tv-detail
+- runFlow: ../subflows/go-back.yaml
 - runFlow: ../subflows/go-back.yaml
 - runFlow:
     when:

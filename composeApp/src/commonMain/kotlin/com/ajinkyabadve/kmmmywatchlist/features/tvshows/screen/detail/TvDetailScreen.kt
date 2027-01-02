@@ -234,6 +234,7 @@ fun TvDetailScreen(
                                 title = detail.title,
                                 onBackClicked = onBackClicked,
                                 isScrolledPastHero = showSolidHeader,
+                                isOverDarkHero = true,
                                 modifier =
                                     Modifier
                                         .collapsingTopBar(topBarState)

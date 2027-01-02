@@ -39,11 +39,12 @@ import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroIconButton
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroProviderChip
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTheme
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTitle
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroScrimBrush
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.minAspectRatio
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.rememberHeroContentMeasurement
-import com.ajinkyabadve.kmmmywatchlist.core.ui.longPressToCopy
 import com.ajinkyabadve.kmmmywatchlist.core.usecase.FindYoutubeTrailerUseCase
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.MovieDetail
 import com.ajinkyabadve.kmmmywatchlist.openUrl
@@ -86,7 +87,7 @@ internal fun MovieHeroSection(
     // so a UI test clicking the button would launch a real browser instead of recording the tap.
     onOpenUrl: (String) -> Unit = { openUrl(it) },
     mediaActionButtons: @Composable (HeroColors) -> Unit,
-) {
+) = HeroTheme {
     val density = LocalDensity.current.density
     val colors = heroColors()
     val measurement = rememberHeroContentMeasurement()
@@ -124,16 +125,7 @@ internal fun MovieHeroSection(
                     .onSizeChanged { measurement.onContentSized(it.height) }
                     .padding(horizontal = 20.dp, vertical = 18.dp),
         ) {
-            Text(
-                text = detail.title,
-                fontSize = 34.sp,
-                lineHeight = 36.sp,
-                fontWeight = FontWeight.ExtraBold,
-                color = colors.onHero,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.longPressToCopy(detail.title),
-            )
+            HeroTitle(title = detail.title, colors = colors)
             HeroMetaRow(
                 detail = detail,
                 regionCode = regionCode,

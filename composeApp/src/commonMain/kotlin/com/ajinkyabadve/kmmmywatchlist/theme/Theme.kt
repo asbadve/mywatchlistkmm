@@ -128,6 +128,12 @@ private val AppTypography =
 internal val LocalIsDarkTheme = staticCompositionLocalOf { false }
 
 /**
+ * Whether [AppTheme] was asked for the platform's wallpaper colours. Published so a nested
+ * [AppTheme] - the hero's always-dark one - keeps the user's choice instead of resetting it.
+ */
+internal val LocalDynamicColor = staticCompositionLocalOf { false }
+
+/**
  * The app's Material 3 Expressive theme.
  *
  * - [MaterialExpressiveTheme], not `MaterialTheme`: it also switches Material components to their
@@ -151,7 +157,7 @@ internal fun AppTheme(
     val colorScheme = (if (dynamicColor) platformDynamicColorScheme(useDarkTheme) else null) ?: staticScheme
     val motionScheme = if (isReducedMotionEnabled()) MotionScheme.standard() else MotionScheme.expressive()
 
-    CompositionLocalProvider(LocalIsDarkTheme provides useDarkTheme) {
+    CompositionLocalProvider(LocalIsDarkTheme provides useDarkTheme, LocalDynamicColor provides dynamicColor) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
             motionScheme = motionScheme,
