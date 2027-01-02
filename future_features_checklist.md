@@ -1007,32 +1007,37 @@ from a user observation; small.
 
 ---
 
-## 21. Native Debug Symbols for Play (next release, queued 2026-10-05)
-**Goal**: Clear Play Console's v1.2.0 warning *"This App Bundle contains native code, and you've not
-uploaded debug symbols"*, so native crashes and ANRs in Play Vitals have readable stack traces.
+## 21. Native Debug Symbols for Play - CLOSED 2027-01-02: nothing to extract (won't fix)
+**Goal was**: clear Play Console's v1.2.0 warning *"This App Bundle contains native code, and you've
+not uploaded debug symbols"*, so native crashes in Android vitals have readable stack traces.
 
-- **Where the native code comes from**: ML Kit's `libbarhopper_v3.so` (QR scanner, item 15 stage
-  2 - about 20 MB across four ABIs), plus Skiko/Compose and SQLite libraries.
-- [ ] Add `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` to the `release` build type in
-  `composeApp/build.gradle.kts` (use `"FULL"` only if the AAB stays under Play's size limit). AGP
-  then packs the symbols into the AAB (`BUNDLE-METADATA/com.android.tools.build.debugsymbols/`) and
-  Play reads them on upload - no manual symbol upload.
-- [ ] **Check, don't assume:** prebuilt third-party `.so` files (ML Kit's above all) usually ship
-  stripped, so there may be nothing for AGP to extract and the warning can persist for them.
-  Confirm with `bundletool dump` / unzip that the symbol directory has entries for each library;
-  if ML Kit's are empty, note it and move on.
-- [ ] Java/Kotlin crashes are already covered: AGP includes the R8 `mapping.txt` in the AAB, so
-  Play de-obfuscates those traces. Local crashes can be retraced with
-  `cmdline-tools/<ver>/bin/retrace composeApp/build/outputs/mapping/release/mapping.txt <trace>`
-  (used 2026-10-05 for the ML Kit crash).
-- **Not yet:** the linked page's newer `optimization { enable = true }` DSL needs AGP 9.3+; this
-  project is on AGP 9.1.1 (`gradle/libs.versions.toml`) and keeps the legacy
-  `isMinifyEnabled`/`isShrinkResources` until it upgrades.
-- Related size note: the universal GitHub APK is 24 MB because of those native libraries; Play
-  delivers per-ABI splits (about 5 MB of ML Kit native code on arm64). Optional: drop x86/x86_64
-  (emulator-only) from the GitHub APK with `abiFilters` to save about 12 MB there.
-- [ ] Verify: `./gradlew :composeApp:bundleRelease`, inspect the AAB, upload to an internal test
-  track and confirm the warning is gone (or explained).
+**Why it can't be cleared**: the app has no C/C++ of its own. Every `.so` in the AAB is a prebuilt
+one from a dependency, and each publisher already stripped it (only `.dynsym` left - no `.symtab`,
+no DWARF). `ndk { debugSymbolLevel = ... }` only extracts symbols from unstripped libraries, so it
+has nothing to work with. Checked 2027-01-02 two ways:
+- AGP's own log (`bundleRelease --info`): all 16 libraries report *"Unable to extract native debug
+  metadata from ... because the native debug metadata has already been stripped"*, and the AAB has
+  no `BUNDLE-METADATA/com.android.tools.build.debugsymbols/` entry (same result as the 2026-09-13
+  `FULL` attempt noted in `composeApp/build.gradle.kts`).
+- `llvm-readelf -S` on each arm64 library.
+
+| Library | From | arm64 size |
+|---|---|---|
+| `libbarhopper_v3.so` | ML Kit bundled barcode scanning 17.3.0, via QRKit (QR transfer) | 4.8 MB |
+| `libimage_processing_util_jni.so` | CameraX `camera-core` 1.4.2, via QRKit | 28 KB |
+| `libsurface_util_jni.so` | CameraX `camera-core` 1.4.2, via QRKit | 5 KB |
+| `libandroidx.graphics.path.so` | `androidx.graphics:graphics-path` 1.1.0, via Compose UI | 10 KB |
+
+**What it costs**: only crashes *inside* these Google libraries show as raw addresses (plus Build
+ID) in vitals. Kotlin/Java crashes are unaffected - AGP already puts R8's `mapping.txt` in the AAB.
+The warning did not block v1.2.0. Google's advice for third-party libraries is to get symbol files
+from the provider; none are known to be published for these (not checked with Google).
+
+**Deliberately not done**: setting `debugSymbolLevel` anyway as future-proofing - it would do
+nothing and read as if it did. Revisit only if the app gains native code of its own (NDK/CMake, or
+a Kotlin/Native Android target); then `SYMBOL_TABLE` on the release build type is the fix.
+
+Shrinking the native code (not the warning) is item 30.
 
 ---
 
@@ -1476,3 +1481,38 @@ None - presentation only.
 - Is the logo required on every screen showing TMDB data, or is one prominent placement enough?
   The pages don't say - one clear placement plus the notice is the usual reading; check TMDB's
   forum/FAQ before shipping if unsure.
+
+---
+
+## 30. Drop the Bundled ML Kit Barcode Model From the Android App (queued 2027-01-02)
+**Goal**: a smaller Android app. QRKit (the QR transfer scanner, item 15 stage 2) pulls in **both**
+ML Kit barcode scanners:
+- `com.google.mlkit:barcode-scanning` 17.3.0 - the **bundled** model, shipping
+  `libbarhopper_v3.so`: 4.8 MB on arm64 (what a Play user downloads), about 19 MB across the four
+  ABIs of the universal GitHub APK;
+- `com.google.android.gms:play-services-mlkit-barcode-scanning` 18.3.1 - the **unbundled** one,
+  whose model lives in Google Play services, not in the app.
+
+Keeping only the unbundled one could save ~5 MB per Play install and ~19 MB of the GitHub APK.
+It does **not** clear Play's debug-symbols warning (item 21): CameraX's and `graphics-path`'s `.so`
+files stay.
+
+- [ ] Check which one QRKit 3.1.3 actually calls (both share the `com.google.mlkit.vision.barcode`
+  API, so excluding the bundled artifact may just work), in its sources/AAR.
+- [ ] Exclude `com.google.mlkit:barcode-scanning` from the QRKit dependency in
+  `composeApp/build.gradle.kts`; confirm `libbarhopper_v3.so` is gone from the APK/AAB.
+- [ ] Revisit `proguard-rules.pro`: it keeps `com.google.android.libraries.barhopper` and
+  `com.google.android.gms.internal.mlkit_*` for the bundled model (R8 NPE found 2026-10-05) - drop
+  what no longer applies, keep what the unbundled path needs.
+- [ ] First-scan behaviour: the unbundled model downloads through Play services on first use (or at
+  install, with the `com.google.mlkit.vision.DEPENDENCIES` manifest meta-data set to `barcode`).
+  Decide on the meta-data, and make sure "Receive from another device" handles "model not ready yet"
+  with a message rather than a silent failure.
+- [ ] Devices without Google Play services (e.g. de-Googled phones, some emulator images) lose the
+  scanner entirely - decide if that's acceptable (the Play build needs Play anyway; the GitHub APK
+  reaches some such users).
+- [ ] Tests: the scanner is a platform view - unit-test any new "model not ready" state in its
+  ScreenModel, and extend the Compose UI test for the receive screen; on device, the QR transfer
+  Maestro flow (or a manual scan) in an **R8 release build**, since the 2026-10-05 crash only
+  showed there.
+- [ ] Record before/after sizes (arm64 split via `bundletool`, and the universal APK).

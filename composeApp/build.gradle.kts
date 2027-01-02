@@ -327,17 +327,16 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Play Console's "native code, no debug symbols" warning traces to
-            // libandroidx.graphics.path.so (androidx.graphics:graphics-path, pulled in
-            // transitively by Compose UI's path/shape clipping) - confirmed 2026-09-13 by
-            // inspecting a built AAB's BUNDLE-METADATA/com.android.tools.build.libraries/dependencies.pb.
-            // This project has no NDK/CMake native code of its own, and `ndk.debugSymbolLevel`
-            // only controls symbol stripping for native code *this build compiles* - it cannot
-            // retroactively add symbols to a prebuilt third-party .so it never built (confirmed:
-            // setting FULL here produced no BUNDLE-METADATA/com.android.tools.build.debugsymbols
-            // entry in the AAB). This is a known, widely-reported, non-blocking warning for
-            // Compose apps generally, not something fixable from this app's own Gradle config -
-            // left unset rather than keeping a setting that does nothing here.
+            // Play Console's "native code, no debug symbols" warning is expected and can't be
+            // cleared from here. Every .so in the AAB is a prebuilt, already-stripped library from a
+            // dependency - libbarhopper_v3 (ML Kit, via QRKit), libimage_processing_util_jni and
+            // libsurface_util_jni (CameraX, via QRKit), libandroidx.graphics.path (Compose UI) - and
+            // this project has no NDK/CMake code of its own. `ndk.debugSymbolLevel` only extracts
+            // symbols from unstripped libraries, so it has nothing to work with: AGP's `--info` log
+            // says "native debug metadata has already been stripped" for all 16 (4 libs x 4 ABIs),
+            // and setting FULL produced no BUNDLE-METADATA/com.android.tools.build.debugsymbols
+            // entry (checked 2026-09-13 and 2027-01-02). Left unset rather than keeping a setting
+            // that does nothing here - see future_features_checklist.md item 21.
             signingConfig =
                 if (hasAndroidReleaseSigningConfig) {
                     signingConfigs.getByName("release")

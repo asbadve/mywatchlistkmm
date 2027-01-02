@@ -87,9 +87,11 @@ Lessons from v1.2.0 (2026-10-05):
   `com.google.android.libraries.barhopper`. Any release that touches the scanner: open "Receive
   from another device" in an R8 build and let the camera start. Retrace an obfuscated trace with
   `cmdline-tools/<ver>/bin/retrace build/outputs/mapping/release/mapping.txt <trace>`.
-- **Native debug symbols** - Play warns the AAB has native code without symbols. Planned for the
-  next release: `ndk { debugSymbolLevel = "SYMBOL_TABLE" }` on the release build type, then check
-  what actually lands in the AAB - see `future_features_checklist.md` item 21.
+- **Native debug symbols** - Play warns the AAB has native code without symbols. **Expected; ignore
+  it.** Every `.so` here is a prebuilt, already-stripped library from a dependency (ML Kit, CameraX,
+  graphics-path), so `ndk { debugSymbolLevel }` has nothing to extract - AGP's `--info` log says
+  "already been stripped" for all of them. It doesn't block publishing. Details and the one case
+  that would change this: `future_features_checklist.md` item 21.
 - **Play never accepts the same versionCode twice.** If a rollout fails after the AAB uploaded,
   reuse it with *Add from library* in a new release (discard the broken draft) rather than
   re-uploading; only cut a new patch tag if the library copy can't be used.
