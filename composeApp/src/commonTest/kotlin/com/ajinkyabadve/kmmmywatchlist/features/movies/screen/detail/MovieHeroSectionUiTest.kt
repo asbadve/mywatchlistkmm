@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.ajinkyabadve.kmmmywatchlist.core.constant.RegionConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestConstant
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTestSurface
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.textLayout
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.MovieDetail
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.RegionWatchProviders
 import com.ajinkyabadve.kmmmywatchlist.features.movies.model.ReleaseDateItem
@@ -31,6 +33,7 @@ import com.ajinkyabadve.kmmmywatchlist.features.movies.model.WatchProvidersRespo
 import com.ajinkyabadve.kmmmywatchlist.theme.AppTheme
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 @OptIn(ExperimentalTestApi::class)
@@ -342,7 +345,30 @@ class MovieHeroSectionUiTest {
             onNodeWithText(ACTIONS_MARKER).assertIsDisplayed()
         }
 
+    /**
+     * In light theme the hero still draws in the dark palette - white title with a drop shadow -
+     * instead of near-black text on an 80% white veil that fogged the artwork.
+     */
+    @Test
+    fun testTheHeroStaysDarkInLightTheme() =
+        runComposeUiTest {
+            setContent {
+                AppTheme(useDarkTheme = false, dynamicColor = false) {
+                    MovieHeroSection(
+                        detail = movie(title = LIGHT_THEME_TITLE),
+                        regionCode = RegionConstant.US,
+                        fallbackRegionCode = RegionConstant.US,
+                    ) {}
+                }
+            }
+
+            val style = onNodeWithText(LIGHT_THEME_TITLE).textLayout().layoutInput.style
+            assertEquals(Color.White, style.color)
+            assertNotNull(style.shadow, "the dark hero's title has a drop shadow")
+        }
+
     private companion object {
+        const val LIGHT_THEME_TITLE = "A Film In Daylight"
         val NARROW_PANE_WIDTH = 280.dp
         val TALL_ACTIONS_HEIGHT = 160.dp
         const val LONG_TITLE = "A Very Long Film Title That Wraps Onto Two Lines"

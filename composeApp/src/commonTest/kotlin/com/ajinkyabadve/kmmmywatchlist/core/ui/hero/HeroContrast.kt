@@ -29,6 +29,28 @@ internal fun scrimOver(
     backdrop: Color,
 ): Color = scrim.copy(alpha = alpha).compositeOver(backdrop)
 
+/**
+ * The colour a vertical gradient made of [colorStops] draws at [position] (0 top, 1 bottom):
+ * linear between the two stops around it, per channel and alpha, unpremultiplied - how Skia, which
+ * Compose draws with on every platform, interpolates a gradient by default.
+ */
+internal fun gradientColorAt(
+    colorStops: Array<Pair<Float, Color>>,
+    position: Float,
+): Color {
+    val below = colorStops.indexOfFirst { (stop, _) -> stop >= position }
+    if (below <= 0) return colorStops[maxOf(below, 0)].second
+    val (startAt, start) = colorStops[below - 1]
+    val (endAt, end) = colorStops[below]
+    val fraction = if (endAt > startAt) (position - startAt) / (endAt - startAt) else 1f
+    return Color(
+        red = start.red + (end.red - start.red) * fraction,
+        green = start.green + (end.green - start.green) * fraction,
+        blue = start.blue + (end.blue - start.blue) * fraction,
+        alpha = start.alpha + (end.alpha - start.alpha) * fraction,
+    )
+}
+
 internal object HeroContrastConstant {
     /** WCAG's constant, which keeps the ratio finite when one colour is pure black. */
     const val LUMINANCE_OFFSET = 0.05f

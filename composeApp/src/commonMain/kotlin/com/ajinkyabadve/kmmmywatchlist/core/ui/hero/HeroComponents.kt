@@ -88,41 +88,48 @@ fun ResolvedRegionLabel(
  * hero's lower half invisible in light theme.
  */
 @Composable
-internal fun heroScrimBrush(stops: HeroScrimStops = HeroScrimStops.unmeasured()): Brush {
-    val colors = heroColors()
-    val background = MaterialTheme.colorScheme.background
+internal fun heroScrimBrush(stops: HeroScrimStops = HeroScrimStops.unmeasured()): Brush =
+    Brush.verticalGradient(
+        colorStops =
+            heroScrimColorStops(
+                stops = stops,
+                colors = heroColors(),
+                background = MaterialTheme.colorScheme.background,
+            ),
+    )
+
+/**
+ * The colour stops [heroScrimBrush] draws, top (0) to bottom (1). Pure, so the contrast tests can
+ * check exactly what is drawn - including the lower half's fade to [background], which is not the
+ * scrim colour - rather than a model of it.
+ */
+internal fun heroScrimColorStops(
+    stops: HeroScrimStops,
+    colors: HeroColors,
+    background: Color,
+): Array<Pair<Float, Color>> {
     val steps = HeroComponentConstant.WASH_STEPS
+    return buildList {
+        add(0f to colors.scrim.copy(alpha = colors.topScrimAlpha))
+        // Content that reaches into the top wash's band (a hero grown to fit it) pulls the
+        // content wash up too; end the top wash there so the stops stay in order.
+        add(minOf(HeroComponentConstant.TOP_SCRIM_END, stops.washStart) to Color.Transparent)
 
-    val colorStops =
-        buildList {
-            add(0f to colors.scrim.copy(alpha = colors.topScrimAlpha))
-            add(HeroComponentConstant.TOP_SCRIM_END to Color.Transparent)
+        // Rising to the content wash. Eased rather than linear so there is no edge where the
+        // artwork stops being untouched.
+        for (step in 1..steps) {
+            val position = lerp(stops.washStart, stops.fullStrengthAt, step / steps.toFloat())
+            add(position to colors.scrim.copy(alpha = stops.washAlphaAt(position, colors.contentWashAlpha)))
+        }
 
-            // Rising to the content wash. Eased rather than linear so there is no edge where the
-            // artwork stops being untouched.
-            for (step in 1..steps) {
-                val progress = step / steps.toFloat()
-                add(
-                    lerp(stops.washStart, stops.fullStrengthAt, progress) to
-                        colors.scrim.copy(alpha = smoothStep(progress) * colors.contentWashAlpha),
-                )
-            }
-
-            // And on to the page background. This half used to hold flat at the content wash and
-            // only fade at the very bottom, which put a change of slope right above the title -
-            // read as a hard line across the hero. Carrying on upward removes it.
-            for (step in 1..steps) {
-                val progress = step / steps.toFloat()
-                add(
-                    lerp(stops.fullStrengthAt, 1f, progress) to
-                        background.copy(
-                            alpha = lerp(colors.contentWashAlpha, 1f, smoothStep(progress)),
-                        ),
-                )
-            }
-        }.toTypedArray()
-
-    return Brush.verticalGradient(colorStops = colorStops)
+        // And on to the page background. This half used to hold flat at the content wash and
+        // only fade at the very bottom, which put a change of slope right above the title -
+        // read as a hard line across the hero. Carrying on upward removes it.
+        for (step in 1..steps) {
+            val position = lerp(stops.fullStrengthAt, 1f, step / steps.toFloat())
+            add(position to background.copy(alpha = stops.washAlphaAt(position, colors.contentWashAlpha)))
+        }
+    }.toTypedArray()
 }
 
 /**

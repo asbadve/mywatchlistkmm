@@ -3,29 +3,22 @@ package com.ajinkyabadve.kmmmywatchlist.core.ui.hero
 import androidx.compose.runtime.Immutable
 
 private object HeroScrimStopConstant {
-    /** The wash never begins above this, so it cannot collide with the top wash. */
+    /**
+     * The wash never begins above this, so it cannot collide with the top wash - unless the content
+     * itself reaches that high (a hero grown to fit its content, issue #36), where covering the
+     * content wins.
+     */
     const val EARLIEST_WASH_START = 0.28f
 
     /**
-     * The shortest the wash may be, as a fraction of hero height.
+     * How far above the content the wash starts rising, as a fraction of hero height.
      *
-     * The alpha range is fixed at 0 to opaque, so the span is what sets how *steep* the fade is.
-     * Left to follow the content, a tall TV hero fades over half the frame while a short movie hero
-     * compresses the identical curve into a third - the same gradient, half again as steep, which
-     * reads as a hard sweep rather than a wash. Holding a floor here gives every hero the same
-     * rate, and the cost is only that a short hero's wash begins a little above its title, at an
-     * alpha near zero where it is not noticeable.
+     * The wash is at full strength by the top of the content, so it needs room above to rise in.
+     * A fixed distance also gives every hero the same slope: the old "at least half the hero"
+     * floor existed for this, because a wash spread over a fraction of a short hero reads as a
+     * steep sweep rather than a wash. 0.20 is about the old short-movie ramp (0.50 -> 0.75).
      */
-    const val MIN_WASH_SPAN = 0.50f
-
-    /**
-     * Where between the wash's start and the hero's bottom it reaches
-     * [contentWashAlpha][HeroColors.contentWashAlpha].
-     *
-     * Half way down the content: the title sits above it and is large and bold enough to carry a
-     * lighter wash, while the small print below sits at or past it.
-     */
-    const val FULL_STRENGTH_FRACTION = 0.5f
+    const val WASH_LEAD = 0.20f
 
     /**
      * Where the content is assumed to start until it has been measured.
@@ -45,11 +38,30 @@ private object HeroScrimStopConstant {
  */
 @Immutable
 internal data class HeroScrimStops(
-    /** Where the artwork stops being untouched - the top of the content. */
+    /** Where the artwork stops being untouched - [WASH_LEAD][HeroScrimStopConstant.WASH_LEAD] above the content. */
     val washStart: Float,
-    /** Where the wash reaches its nominal strength, and from where it carries on to opaque. */
+    /** Where the wash reaches its nominal strength - the top of the content - and from where it carries on to opaque. */
     val fullStrengthAt: Float,
 ) {
+    /**
+     * How opaque the content wash is at [fraction] of hero height (0 top, 1 bottom), for a nominal
+     * strength of [contentWashAlpha]: nothing above [washStart], easing up to [contentWashAlpha] at
+     * [fullStrengthAt], then on to fully opaque at the bottom. Leaves out the separate top wash.
+     *
+     * The one definition of the curve: [heroScrimBrush] samples it, and the contrast tests read it
+     * at the content's own position - which is how the title's top edge got a guarantee.
+     */
+    fun washAlphaAt(
+        fraction: Float,
+        contentWashAlpha: Float,
+    ): Float =
+        when {
+            fraction <= washStart -> 0f
+            fraction <= fullStrengthAt ->
+                smoothStep((fraction - washStart) / (fullStrengthAt - washStart)) * contentWashAlpha
+            else -> lerp(contentWashAlpha, 1f, smoothStep((fraction - fullStrengthAt) / (1f - fullStrengthAt)))
+        }
+
     companion object {
         /**
          * Places the wash against the content that actually has to sit on it.
@@ -57,24 +69,28 @@ internal data class HeroScrimStops(
          * A fixed fraction cannot serve both hero shapes. A movie hero is a title, a facts row and
          * one button, and its content starts around 70% down; a TV hero with a status badge,
          * provider chips and a watch button starts nearer 50%. Tuned for the short one, the badge
-         * on a tall hero ends up above the wash on bare artwork (this is what `Reacher` looked
-         * like on device, 2026-08-15); tuned for the tall one, every short hero throws away a third
-         * of its image for nothing.
+         * on a tall hero ends up on bare artwork (`Reacher` on device, 2026-08-15); tuned for the
+         * tall one, every short hero throws away a third of its image for nothing.
          *
-         * So the caller measures its content and the wash follows: it begins at the top of the
-         * content and spreads from there to the bottom of the hero, leaving the artwork above it
-         * untouched - subject to [MIN_WASH_SPAN][HeroScrimStopConstant.MIN_WASH_SPAN], which stops
-         * a short hero compressing the fade into a steep sweep.
+         * So the caller measures its content and the wash follows it, reaching full strength at the
+         * top of the content and rising over [WASH_LEAD][HeroScrimStopConstant.WASH_LEAD] above.
+         * Until 2027-01 the wash only *started* at the content's top, which left the top of the
+         * title - and a TV hero's status badge - on almost untouched artwork: about 1:1 contrast
+         * over a bright frame (checked 2027-01-02).
          *
          * [contentTopFraction] is 0 at the top of the hero and 1 at its bottom. Pure so the
          * geometry can be asserted without a device.
          */
         fun forContentTop(contentTopFraction: Float): HeroScrimStops {
+            val fullStrengthAt =
+                contentTopFraction.coerceIn(
+                    HeroScrimStopConstant.MIN_SEPARATION,
+                    1f - HeroScrimStopConstant.MIN_SEPARATION,
+                )
             val washStart =
-                contentTopFraction
-                    .coerceAtMost(1f - HeroScrimStopConstant.MIN_WASH_SPAN)
+                (fullStrengthAt - HeroScrimStopConstant.WASH_LEAD)
                     .coerceAtLeast(HeroScrimStopConstant.EARLIEST_WASH_START)
-            val fullStrengthAt = washStart + (1f - washStart) * HeroScrimStopConstant.FULL_STRENGTH_FRACTION
+                    .coerceAtMost(fullStrengthAt - HeroScrimStopConstant.MIN_SEPARATION)
             return HeroScrimStops(washStart = washStart, fullStrengthAt = fullStrengthAt)
         }
 

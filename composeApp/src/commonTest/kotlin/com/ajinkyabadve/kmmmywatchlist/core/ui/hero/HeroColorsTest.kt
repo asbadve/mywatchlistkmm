@@ -3,6 +3,7 @@ package com.ajinkyabadve.kmmmywatchlist.core.ui.hero
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_dark_background
 import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_dark_onSurface
 import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_dark_primary
@@ -13,6 +14,8 @@ import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_light_primary
 import com.ajinkyabadve.kmmmywatchlist.theme.md_theme_light_surface
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -64,6 +67,58 @@ class HeroColorsTest {
                 )
             }
         }
+    }
+
+    /**
+     * The test above checks the band at [HeroColors.contentWashAlpha], but says nothing about where
+     * the hero's content actually sits on the gradient. Until 2027-01 the wash only *started* at the
+     * content's top edge, so the top of the title - and a TV hero's status badge - sat on almost
+     * untouched artwork: about 1:1 over a bright frame, which this test would have caught.
+     *
+     * For every content position, every point from the content's top edge to the bottom of the hero
+     * must hold large-text AA over a black and a white backdrop, in both themes - checked on the
+     * colours [heroScrimColorStops] actually draws, including the lower half's fade to the page
+     * background.
+     */
+    @Test
+    fun testTheContentIsReadableFromItsTopEdgeDownOverAnyBackdrop() {
+        listOf(
+            HeroColors.forTheme(isDark = false, colorScheme = LIGHT_SCHEME, hasSystemStatusBar = true) to md_theme_light_background,
+            HeroColors.forTheme(isDark = true, colorScheme = DARK_SCHEME, hasSystemStatusBar = true) to md_theme_dark_background,
+        ).forEach { (colors, pageBackground) ->
+            CONTENT_TOPS.forEach { contentTop ->
+                val colorStops = heroScrimColorStops(HeroScrimStops.forContentTop(contentTop), colors, pageBackground)
+                (0..SAMPLES)
+                    .map { contentTop + (1f - contentTop) * it / SAMPLES }
+                    .forEach { position ->
+                        val wash = gradientColorAt(colorStops, position)
+                        listOf(Color.Black, Color.White).forEach { backdrop ->
+                            val ratio = contrastRatio(colors.onHero, wash.compositeOver(backdrop))
+                            assertTrue(
+                                ratio >= HeroContrastConstant.AA_LARGE_TEXT,
+                                "contrast $ratio at $position (content from $contentTop, wash $wash) over a $backdrop backdrop",
+                            )
+                        }
+                    }
+            }
+        }
+    }
+
+    /**
+     * Dark theme drops a black shadow under its white title - dark enough at full opacity for the
+     * letters to read off it alone. Light theme has none: a shadow under near-black text reads as
+     * a smudge, and the wash carries the contrast there.
+     */
+    @Test
+    fun testOnlyTheDarkTitleHasAShadowAndItContrastsWithTheTitle() {
+        val dark = HeroColors.forTheme(isDark = true, colorScheme = DARK_SCHEME, hasSystemStatusBar = true)
+        val light = HeroColors.forTheme(isDark = false, colorScheme = LIGHT_SCHEME, hasSystemStatusBar = true)
+
+        val shadow = assertNotNull(dark.titleShadow, "dark theme's title has no shadow")
+        assertTrue(shadow.alpha > 0f, "a transparent shadow does nothing")
+        val ratio = contrastRatio(dark.onHero, shadow.copy(alpha = 1f))
+        assertTrue(ratio >= HeroContrastConstant.AA_NORMAL_TEXT, "title on its own shadow: $ratio")
+        assertNull(light.titleShadow, "light theme's title should have no shadow")
     }
 
     /**
@@ -171,5 +226,11 @@ class HeroColorsTest {
         const val ORIGINAL_ONGOING_GREEN = 0xFF6FE0A0
         const val ORIGINAL_TOP_SCRIM_ALPHA = 0.55f
         const val ORIGINAL_MID_SCRIM_ALPHA = 0.45f
+
+        /** Every content position from a hero grown to fit (near 0) to a one-line title (near 1). */
+        val CONTENT_TOPS = (1..19).map { it * 0.05f }
+
+        /** Points checked between the content's top edge and the bottom of the hero. */
+        const val SAMPLES = 50
     }
 }

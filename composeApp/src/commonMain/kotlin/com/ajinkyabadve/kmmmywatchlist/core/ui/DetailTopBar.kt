@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.darkHeroColors
 import com.ajinkyabadve.kmmmywatchlist.core.ui.hero.heroColors
 import mywatchlist.composeapp.generated.resources.Res
 import mywatchlist.composeapp.generated.resources.back_content_description
@@ -49,6 +50,10 @@ private object DetailTopBarConstant {
  *   list has scrolled past that image. These callers place the bar inside their own content (its
  *   measured height feeds the split layout) and collapse it via [collapsingTopBar] on [modifier],
  *   so they pass no [scrollBehavior].
+ *
+ * [isOverDarkHero] says the backdrop is a [HeroTheme][com.ajinkyabadve.kmmmywatchlist.core.ui.hero.HeroTheme]
+ * hero, dark in every theme: the back button then takes the dark hero's colours, and on Android the
+ * status bar icons turn light while the bar is over it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -59,6 +64,7 @@ fun DetailTopBar(
     isScrolledPastHero: Boolean? = null,
     scrollBehavior: TopAppBarScrollBehavior? = null,
     showBackButton: Boolean = true,
+    isOverDarkHero: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val isOverHero = isScrolledPastHero == false
@@ -66,7 +72,8 @@ fun DetailTopBar(
     // Over the hero this bar draws on the hero's own scrim, so it takes the hero's colours rather
     // than a hardcoded black-and-white pair - otherwise a white icon over a light-theme hero is the
     // next thing to disappear.
-    val heroColors = heroColors()
+    val heroColors = if (isOverDarkHero) darkHeroColors() else heroColors()
+    StatusBarOverDarkBackdrop(active = isOverHero && isOverDarkHero)
 
     val containerColor by animateColorAsState(
         targetValue = if (isSolid) MaterialTheme.colorScheme.background else Color.Transparent,
