@@ -1421,7 +1421,7 @@ the Maestro flows unchanged; this item is the follow-on the user asked to keep o
 
 ---
 
-## 29. TMDB Logo and Attribution Per TMDB's Logo Guidelines (queued 2026-12-29)
+## 29. TMDB Logo and Attribution Per TMDB's Logo Guidelines (queued 2026-12-29) - DONE 2026-12-29 (PR #50), except the Play Console paste at the next release
 **Goal**: attribute TMDB the way https://www.themoviedb.org/about/logos-attribution and the API
 Terms of Use (https://www.themoviedb.org/api-terms-of-use, Paragraph 3 - updated 2023-10-20) ask:
 the official TMDB logo plus the current notice, shown prominently in the app. Attribution is a
