@@ -28,6 +28,14 @@
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules">
+        <!-- The QR scanner uses ML Kit's barcode model from Google Play services, not one bundled
+             in the app (checklist item 30). This asks Play to fetch it at install time (Play Store
+             installs only); otherwise it downloads on first scan. Until then ML Kit returns no
+             results, and QRKit's ZXing decoder - run on every frame alongside it - still reads the
+             code. -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="barcode" />
         <activity
             android:name=".AppActivity"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
